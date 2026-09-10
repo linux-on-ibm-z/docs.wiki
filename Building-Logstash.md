@@ -1,5 +1,5 @@
 # Building Logstash
-The instructions provided below specify the steps to build [Logstash](https://www.elastic.co/products/logstash) version 9.5.2 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Logstash](https://www.elastic.co/products/logstash) version 9.5.3 on Linux on IBM Z for following distributions:
 * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
@@ -12,7 +12,7 @@ The instructions provided below specify the steps to build [Logstash](https://ww
 If you want to build Logstash using manual steps, go to STEP 2.
 Use the following commands to build Logstash using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Logstash). Please make sure you have wget installed.
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Logstash/9.5.2/build_logstash.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Logstash/9.5.3/build_logstash.sh
 # Build Logstash
 bash build_logstash.sh [Provide -j (Temurin21|OpenJDK21) option for building with specific java]
 ```
@@ -25,13 +25,13 @@ export SOURCE_ROOT=/<source_root>/
 * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
  
   ```bash
-  sudo yum install -y curl ant gcc make tar wget
+  sudo yum install -y gcc make tar wget
   ```
  
 * SLES (15 SP7, 16)
  
   ```bash
-  sudo zypper install -y curl ant gawk gcc make tar wget
+  sudo zypper install -y gawk gcc gzip make tar wget
   ```
  
 * Ubuntu (22.04, 24.04)
@@ -68,9 +68,9 @@ export PATH=$LS_JAVA_HOME/bin:$PATH
 ## 5. Download and Install Logstash
  ```bash
 cd $SOURCE_ROOT
-wget https://artifacts.elastic.co/downloads/logstash/logstash-oss-9.5.2-linux-aarch64.tar.gz
+wget https://artifacts.elastic.co/downloads/logstash/logstash-oss-9.5.3-linux-aarch64.tar.gz
 sudo mkdir -p /usr/share/logstash
-sudo tar -xzf logstash-oss-9.5.2-linux-aarch64.tar.gz -C /usr/share/logstash --strip-components 1
+sudo tar -xzf logstash-oss-9.5.3-linux-aarch64.tar.gz -C /usr/share/logstash --strip-components 1
 ```
 
 ## 6. Verify (Optional)
