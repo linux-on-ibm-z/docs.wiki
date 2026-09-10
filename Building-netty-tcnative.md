@@ -4,7 +4,7 @@
 Below versions of netty-tcnative are available in respective distributions at the time of creation of these build instructions:
 *    SLES 15 SP7 have `2.0.79`
 
-The instructions provided below specify the steps to build [netty-tcnative](https://netty.io/wiki/forked-tomcat-native.html) version 2.0.81 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [netty-tcnative](https://netty.io/wiki/forked-tomcat-native.html) version 2.0.83 on Linux on IBM Z for following distributions:
 
 *    RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *    SLES (15 SP7, 16)
@@ -22,7 +22,7 @@ If you want to build netty-tcnative using manual steps, go to STEP 2.
 Use the following commands to build netty-tcnative using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/netty-tcnative). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.81/build_netty.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.83/build_netty.sh
 
 # Build netty-tcnative
 bash build_netty.sh [Provide -h to see a list of supported Java JDK variant]
@@ -33,17 +33,17 @@ If the build completes successfully, go to STEP 6. In case of error, check `logs
 ### 2. Install dependencies
 ```shell
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.81/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.83/patch"
 ```
 
 * RHEL (8.10, 10.0, 10.1, 10.2)
     ```shell
-    sudo yum install -y ninja-build cmake perl gcc gcc-c++ libarchive openssl-devel apr-devel autoconf automake libtool make tar git wget golang curl libstdc++-static.s390x xz-devel gzip python3-devel patch
+    sudo yum install -y ninja-build cmake perl gcc gcc-c++ libarchive openssl-devel apr-devel autoconf automake libtool make tar git wget golang curl libstdc++-static.s390x xz-devel gzip python3-devel patch patchelf
     ```
 
 * RHEL (9.6, 9.7, 9.8)
     ```shell
-    sudo yum install -y ninja-build cmake perl gcc gcc-c++ libarchive openssl-devel apr-devel autoconf automake libtool make tar git wget golang libstdc++-static.s390x xz-devel gzip python3-devel patch
+    sudo yum install -y ninja-build cmake perl gcc gcc-c++ libarchive openssl-devel apr-devel autoconf automake libtool make tar git wget golang libstdc++-static.s390x xz-devel gzip python3-devel patch patchelf
     ```
 
 * SLES (15 SP7, 16)
@@ -54,9 +54,21 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 * Ubuntu (22.04, 24.04)
     ```shell
     sudo apt-get update
-    sudo apt-get install -y ninja-build cmake perl golang libssl-dev libapr1-dev autoconf automake libtool make tar git wget curl libtool-bin xz-utils gzip python3
+    sudo apt-get install -y ninja-build cmake patch perl golang libssl-dev libapr1-dev autoconf automake libtool make tar git wget curl libtool-bin xz-utils gzip python3 patchelf
     ```
-#### 2.1 Build `libffi` library (For AdoptOpenJDK8 hostpot on Ubuntu, SLES and Rhel 9.x, 10.x)
+#### 2.1 Install `patchelf` from source (SLES only)
+
+```shell
+cd /tmp
+wget https://github.com/NixOS/patchelf/releases/download/0.14.5/patchelf-0.14.5.tar.gz
+tar -xzf patchelf-0.14.5.tar.gz
+cd patchelf-0.14.5
+./configure --prefix=/usr/local
+make -j2
+sudo make install
+cd $SOURCE_ROOT
+```
+#### 2.2 Build `libffi` library (For AdoptOpenJDK8 hotspot on Ubuntu, SLES and RHEL 9.x, 10.x)
 
 ```shell
 cd $SOURCE_ROOT/
@@ -69,7 +81,7 @@ sudo make install
 sudo ldconfig
 sudo ldconfig /usr/local/lib64
 ``` 
-#### 2.2 Install Java
+#### 2.3 Install Java
 
 * With IBM Semeru Runtime
     * Download and install IBM Semeru Runtime (Java 8, 11 or 17) from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
@@ -140,7 +152,7 @@ _**Note:** At the time of creation of these build instructions, netty-tcnative w
 ### 4. Download source code
 ```shell
  cd $SOURCE_ROOT
- git clone -b netty-tcnative-parent-2.0.81.Final https://github.com/netty/netty-tcnative.git
+ git clone -b netty-tcnative-parent-2.0.83.Final https://github.com/netty/netty-tcnative.git
  cd netty-tcnative
 ```
 
@@ -154,7 +166,7 @@ _**Note:** At the time of creation of these build instructions, netty-tcnative w
 
  * Build netty-tcnative
  ```shell
- ./mvnw clean install
+ ./mvnw install -DmuslCheck.skip=true
 ```
 
 ### 6. Set LD_LIBRARY_PATH
@@ -165,4 +177,3 @@ export LD_LIBRARY_PATH=$SOURCE_ROOT/netty-tcnative/openssl-dynamic/target/native
 ### References:
 - http://netty.io/wiki/forked-tomcat-native.html
 - https://github.com/netty/netty-tcnative
-
