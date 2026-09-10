@@ -13,7 +13,7 @@ _**General Notes:**_
 
 Apache ActiveMQ binaries are available and can be downloaded from [here](http://archive.apache.org/dist/activemq). To use these binaries, different Java flavors can be installed on mentioned distributions.
 
-_**Note:**_ _Apache ActiveMQ(v6.3.1) was verified at the time of creation of these instructions_
+_**Note:**_ _Apache ActiveMQ(v6.3.2) was verified at the time of creation of these instructions_
 
 ## 1. Install Dependencies
 
@@ -22,12 +22,12 @@ _**Note:**_ _Apache ActiveMQ(v6.3.1) was verified at the time of creation of the
   sudo yum install -y wget tar net-tools curl procps
   ```
 
-* SLES (15 SP7)
+* SLES 15 SP7
   ```shell
   sudo zypper install -y net-tools-deprecated wget tar gzip curl 
   ```
 
-* SLES (16)
+* SLES 16
   ```shell
   sudo zypper install -y iproute2 wget tar gzip curl 
   ```
