@@ -1,6 +1,6 @@
 # Building Kind
 
-The instructions provided below specify the steps to build [Kind](https://kind.sigs.k8s.io/) version 0.32.0 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [Kind](https://kind.sigs.k8s.io/) version 0.33.0 on Linux on IBM Z for the following distributions:
 *	RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *	SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
@@ -21,7 +21,7 @@ If you want to build Kind using manual steps, go to STEP 2.
 Use the following commands to build Kind using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Kind). Please make sure you have wget installed.
 
 ```bash
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kind/0.32.0/build_kind.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kind/0.33.0/build_kind.sh
 
 # Build Kind
 bash build_kind.sh   [Provide -t option for executing build with tests]
@@ -33,7 +33,7 @@ If the build and tests complete successfully, go to STEP 5. In case of error, ch
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kind/0.32.0/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kind/0.33.0/patch"
 ```
 
 ### 2.1.  Install Basic Dependencies
@@ -69,7 +69,7 @@ cd $SOURCE_ROOT
 if [ -d "$SOURCE_ROOT/kind" ]; then
   sudo rm -rf "$SOURCE_ROOT/kind"
 fi
-git clone -b v0.32.0 https://github.com/kubernetes-sigs/kind.git
+git clone -b v0.33.0 https://github.com/kubernetes-sigs/kind.git
 ```
 
 ### 3.2. Apply patch and build Kind binaries
@@ -186,3 +186,4 @@ local-path-storage   local-path-provisioner-855c7b7774-mg4qv      1/1     Runnin
 - https://github.com/kubernetes-sigs/kind
 - https://github.com/kubernetes/release
 - https://github.com/kubernetes/kubernetes
+
