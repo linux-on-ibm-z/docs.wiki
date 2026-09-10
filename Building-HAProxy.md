@@ -9,7 +9,7 @@ Below versions of HAProxy are available in respective distributions at the time 
 *   Ubuntu 22.04 has `2.4.30`
 *   Ubuntu 24.04 has `2.8.16`
 
-The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.4.3 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.4.4 on Linux on IBM Z for following distributions:
 *   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
@@ -27,7 +27,7 @@ If you want to build haproxy using manual steps, go to STEP 1.2
 Use the following commands to build HAProxy using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/HAProxy). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.3/build_haproxy.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.4/build_haproxy.sh
 
 # Build HAProxy
 bash build_haproxy.sh [Provide -t option for executing build with tests]
@@ -38,7 +38,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 ### 1.2. Install the build dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.3/patch
+export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.4/patch
 ```
 
 *   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
@@ -53,7 +53,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 
 *   SLES 16
     ```bash
-    sudo zypper install -y awk diffutils gcc gcc-c++ gzip make tar wget xz zlib-devel libopenssl-devel lua54-devel patch pcre2-devel systemd-devel 
+    sudo zypper install -y awk diffutils gcc gcc-c++ gzip make tar wget xz libopenssl-devel lua54-devel patch pcre2-devel systemd-devel 
     ```
     
 *   Ubuntu (22.04, 24.04)
@@ -88,9 +88,9 @@ _**Note:** All supported RHEL distributions use the distro-provided OpenSSL inst
 
 ```bash
 cd $SOURCE_ROOT
-wget https://www.haproxy.org/download/3.4/src/haproxy-3.4.3.tar.gz
-tar xzvf haproxy-3.4.3.tar.gz
-cd haproxy-3.4.3
+wget https://www.haproxy.org/download/3.4/src/haproxy-3.4.4.tar.gz
+tar xzvf haproxy-3.4.4.tar.gz
+cd haproxy-3.4.4
 ```
 
 ### 1.5. Build and Install HAProxy
@@ -145,7 +145,7 @@ haproxy -v
 ### 2.2. Run regression tests.
 ```bash
 cd $SOURCE_ROOT
-cd haproxy-3.4.3
+cd haproxy-3.4.4
 
 # Add patch for correcting pointer types of different size on s390x
 curl -fsSL ${PATCH_URL}/aes_gcm.patch -o aes_gcm.patch
@@ -169,7 +169,7 @@ make -j$(nproc) all \
 sudo make install
 ```
 
-* For RHEL (9.8, 10.2)
+* For RHEL (9.x, 10.x)
 ```bash
 ORIGINAL_CRYPTO_POLICY="$(update-crypto-policies --show)"
 sudo update-crypto-policies --set LEGACY
