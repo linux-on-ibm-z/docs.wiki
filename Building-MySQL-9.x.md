@@ -3,7 +3,7 @@ Below versions of MySQL are available in respective distributions at the time cr
 *   RHEL (8.10, 9.6, 9.7, 9.8) have `8.0.46`
 *   Ubuntu (22.04, 24.04) has `8.0.46`
 
-The instructions provided below specify the steps to build [MySQL](https://dev.mysql.com/) version 9.7.1 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [MySQL](https://dev.mysql.com/) version 9.7.2 on Linux on IBM Z for the following distributions:
 *   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *   SLES 15 SP7
 *   Ubuntu (22.04, 24.04)
@@ -16,7 +16,7 @@ The instructions provided below specify the steps to build [MySQL](https://dev.m
 If you want to build MySQL using manual steps, go to Step 2.
 Use the following commands to build MySQL using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/MySQL). Please make sure you have wget installed.
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/MySQL/9.7.1/build_mysql.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/MySQL/9.7.2/build_mysql.sh
 
 # Build MySQL
 bash build_mysql.sh   [Provide -t option for executing build with tests]
@@ -27,7 +27,7 @@ If the build completes successfully, go to STEP 4. In case of error, check `logs
 ```
 export SOURCE_ROOT=/<source_root>/
 export MYSQL_INSTALL="${SOURCE_ROOT}/mysql-install"
-export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/MySQL/9.7.1/patch
+export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/MySQL/9.7.2/patch
 ```
 #### 2.1. Install required dependencies 
 *   RHEL 8.10
@@ -39,7 +39,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     ```
 *   RHEL (9.6, 9.7, 9.8)
     ```bash
-    sudo yum install -y curl libcurl-devel
+    sudo yum install -y libcurl-devel
     sudo yum install -y wget bison bzip2 bzip2-devel gcc gcc-c++ git xz xz-devel hostname ncurses ncurses-devel openssl procps openssl-devel pkgconfig tar wget zlib-devel doxygen cmake diffutils rpcgen make libtirpc-devel libarchive tk-devel gdb gdbm-devel sqlite-devel readline-devel libdb-devel libffi-devel libuuid-devel libnsl2-devel net-tools gcc-toolset-14-gcc gcc-toolset-14-gcc-c++ gcc-toolset-14-binutils gcc-toolset-14-annobin-plugin-gcc cpan perl-JSON perl-Memoize psmisc zip mecab-ipadic
     sudo yum install -y protobuf-c-compiler protobuf-compiler protobuf-lite protobuf-c-devel protobuf-devel protobuf-lite-devel
     sudo PERL_MM_USE_DEFAULT=1 cpan Expect
@@ -47,7 +47,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     ```
 * RHEL (10.0, 10.1, 10.2)
   ```bash 
-    sudo yum install -y curl libcurl-devel
+    sudo yum install -y libcurl-devel
     sudo yum install -y wget bison bzip2 bzip2-devel gcc gcc-c++ git xz xz-devel hostname ncurses ncurses-devel openssl procps openssl-devel pkgconfig tar wget zlib-devel doxygen cmake diffutils rpcgen make libtirpc-devel libarchive tk-devel gdb gdbm-devel sqlite-devel readline-devel libdb-devel libffi-devel libuuid-devel libnsl2-devel net-tools cpan perl-JSON perl-Memoize psmisc zip mecab-ipadic 
     sudo yum install -y protobuf-c-compiler protobuf-compiler protobuf-lite protobuf-c-devel protobuf-devel protobuf-lite-devel 
     sudo dnf install -y perl-Expect perl-IO-Tty || \
@@ -58,7 +58,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     ```
 * SLES 15 SP7
     ```bash
-    sudo zypper install -y curl make cmake bison gcc14 gcc14-c++ git-core hostname ncurses-devel openssl procps openssl-devel pkg-config gawk doxygen libtirpc-devel rpcgen tar wget net-tools-deprecated xz timezone gzip unzip perl-JSON perl-Expect
+    sudo zypper install -y curl libcurl-devel make cmake bison gcc14 gcc14-c++ git-core hostname ncurses-devel openssl procps openssl-devel pkg-config gawk doxygen libtirpc-devel rpcgen tar wget net-tools-deprecated xz timezone gzip unzip perl-JSON perl-Expect
     sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-14 14
     sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 14
     sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 14
@@ -75,7 +75,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 *   Ubuntu 24.04
     ```bash
     sudo apt-get update
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y curl dpkg-dev wget tar bison cmake gcc g++ git hostname libncurses-dev libssl-dev make openssl pkg-config gawk procps doxygen python-is-python3 net-tools libtirpc-dev libarchive-tools xz-utils libjson-perl libexpect-perl mecab-ipadic-utf8 psmisc zip zlib1g-dev libcurl4-openssl-dev
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y curl dpkg-dev wget tar bison cmake gcc g++ git hostname libncurses-dev libssl-dev make openssl pkg-config gawk procps doxygen python-is-python3 net-tools libtirpc-dev libarchive-tools xz-utils libjson-perl libexpect-perl mecab-ipadic-utf8 psmisc zip libcurl4-openssl-dev
     sudo apt-get install -y libprotoc-dev libprotobuf-c-dev libprotobuf-dev protobuf-c-compiler protobuf-compiler
     ```
 
@@ -83,7 +83,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 #### 3.1. Download MySQL source code
 ```bash
 cd $SOURCE_ROOT
-git clone -b mysql-9.7.1 --depth 1 https://github.com/mysql/mysql-server.git
+git clone -b mysql-9.7.2 --depth 1 https://github.com/mysql/mysql-server.git
 cd "$SOURCE_ROOT/mysql-server"
 curl -sSL "${PATCH_URL}/mt-asm.patch" | git apply -
 curl -sSL "${PATCH_URL}/NdbHW.patch" | git apply -
