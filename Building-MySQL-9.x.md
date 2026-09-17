@@ -91,7 +91,6 @@ curl -sSL "${PATCH_URL}/router-test.patch" | git apply -
 curl -sSL "${PATCH_URL}/ut0rnd.patch" | git apply -
 curl -sSL "${PATCH_URL}/type-vector.patch" | git apply -
 curl -sSL "${PATCH_URL}/loaddata.patch" | git apply -
-curl -sSL "${PATCH_URL}/gunit-test.patch" | git apply -
 
 rm -rf build "$MYSQL_INSTALL"
 mkdir -p build "$MYSQL_INSTALL"
