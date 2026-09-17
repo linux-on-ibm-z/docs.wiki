@@ -28,8 +28,8 @@ Once you have all necessary components built on Z systems, you can
 - Install Calico as per [instructions](https://docs.tigera.io/calico/latest/getting-started/kubernetes/quickstart#install-calico); ensure `tigera-operator.yaml` and `custom-resources.yaml` have correct values reflecting the operational cluster:
 
 ```
-kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.1/manifests/tigera-operator.yaml
-kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.1/manifests/custom-resources.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.2/manifests/tigera-operator.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.2/manifests/custom-resources.yaml
 ```
 
 - Following `pods` are expected following a successful deployment:
@@ -63,7 +63,7 @@ _**Note:** [Calico Whisker](https://docs.tigera.io/calico/latest/observability/v
 - Download and install [flannel](https://docs.tigera.io/calico/latest/getting-started/kubernetes/flannel/install-for-flannel) networking manifest for the Kubernetes API datastore
 
 ```
-curl https://raw.githubusercontent.com/projectcalico/calico/v3.32.1/manifests/canal.yaml -O
+curl https://raw.githubusercontent.com/projectcalico/calico/v3.32.2/manifests/canal.yaml -O
 kubectl apply -f canal.yaml
 ```
 

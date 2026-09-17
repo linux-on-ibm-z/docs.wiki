@@ -1,6 +1,6 @@
 # Building Calico
 
-The instructions specify the steps to build [Calico](https://www.tigera.io/project-calico/) version v3.32.1 on Linux on IBM Z for following distributions:
+The instructions specify the steps to build [Calico](https://www.tigera.io/project-calico/) version v3.32.2 on Linux on IBM Z for following distributions:
 
 - RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 - SLES 15 SP7
@@ -23,7 +23,7 @@ If you want to build Calico using manual steps, go to STEP 2.
 Use the following commands to build Calico using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Calico). Please make sure you have wget installed.
 
 ```bash
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Calico/3.32.1/build_calico.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Calico/3.32.2/build_calico.sh
 
 # Build Calico
 bash build_calico.sh   [Provide -t option for executing build with tests]
@@ -36,7 +36,7 @@ If the build and tests complete successfully, go to STEP 6. In case of error, ch
 ```bash
 source "/etc/os-release"
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Calico/3.32.1/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Calico/3.32.2/patch"
 export DISTRO="$ID-$VERSION_ID"
 ```
 
@@ -91,11 +91,11 @@ export DISTRO="$ID-$VERSION_ID"
   export PATH=/usr/local/bin/curl:$PATH
   ```
 
-### 3.2. Install Go 1.25.11
+### 3.2. Install Go 1.25.14
 
 ```bash
 cd $SOURCE_ROOT
-export GO_VERSION="1.25.11"
+export GO_VERSION="1.25.14"
 export INSTALL_DIR="${SOURCE_ROOT}/${GO_VERSION}"
 export GOROOT=${INSTALL_DIR}
 sudo mkdir -p "${INSTALL_DIR}"
@@ -118,7 +118,7 @@ export GOPATH=$SOURCE_ROOT/go
 ### 4.1. Download Calico source code and apply patches
 
 ```bash
-git clone -b v3.32.1 https://github.com/projectcalico/calico $GOPATH/src/github.com/projectcalico/calico
+git clone -b v3.32.2 https://github.com/projectcalico/calico $GOPATH/src/github.com/projectcalico/calico
 cd $GOPATH/src/github.com/projectcalico/calico
 curl -s $PATCH_URL/calico.patch | git apply --ignore-whitespace -
 curl -s $PATCH_URL/cgroup.patch | git apply --ignore-whitespace - #for RHEL 8.10
@@ -139,7 +139,7 @@ ARCH=s390x make -C felix image
 Apply docker tag to label the node image with the version.
 
 ```bash
-docker tag calico/node:latest-s390x quay.io/calico/node:v3.32.1
+docker tag calico/node:latest-s390x quay.io/calico/node:v3.32.2
 ```
 
 ### 4.4. Verify Calico node image
