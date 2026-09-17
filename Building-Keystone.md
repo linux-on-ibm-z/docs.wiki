@@ -5,7 +5,7 @@ Below versions of Keystone are available in respective distributions at the time
 * Ubuntu 22.04 has `21.0.1`
 * Ubuntu 24.04 has `25.0.0`
 
-The instructions provided below specify the steps to build [Keystone](https://docs.openstack.org/keystone/latest/) version 29.0.2 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Keystone](https://docs.openstack.org/keystone/latest/) version 29.1.0 on Linux on IBM Z for following distributions:
 
 * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 * SLES (15 SP7, 16)
@@ -22,7 +22,7 @@ If you want to build and install Keystone using manual steps, go to step 2.
 Use the following commands to build Keystone using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Keystone). Please make sure you have wget installed.
 
 ```bash
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Keystone/29.0.2/build_keystone.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Keystone/29.1.0/build_keystone.sh
 
 # Run bash build_keystone.sh -h to see all available options
 bash build_keystone.sh
@@ -32,13 +32,19 @@ bash build_keystone.sh
 
 ```bash
 export PACKAGE_NAME="keystone"
-export PACKAGE_VERSION="29.0.2"
+export PACKAGE_VERSION="29.1.0"
 export SOURCE_ROOT="$(pwd)"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-* RHEL
-  
+* RHEL 8.10
+
+  ```bash
+  sudo dnf install -y python3.12 python3.12-pip python3.12-devel gcc gcc-c++ make rust cargo openssl-devel libffi-devel cmake git wget gawk
+  ```
+
+* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+
   ```bash
   sudo dnf install -y python3.12 python3.12-pip python3.12-devel gcc gcc-c++ make rust cargo openssl-devel libffi-devel
   ```
@@ -56,7 +62,7 @@ export PATH="$HOME/.local/bin:$PATH"
   sudo apt-get remove -y --ignore-missing python3-bcrypt
   ```
 
-## 3. Configure Libexpat (For SLES)
+## 3. Configure Libexpat (For RHEL 8.10 and SLES)
 
 * Clone, Build and Install 
 
@@ -81,7 +87,15 @@ export PATH="$HOME/.local/bin:$PATH"
   
 ## 4. Install additional python packages
 
-* RHEL
+* RHEL 8.10
+
+  ```bash
+  python3.12 -m pip install -U pip setuptools wheel
+  python3.12 -m pip install "cryptography<44.0.0"
+  python3.12 -m pip install keystone==${PACKAGE_VERSION} uwsgi python-openstackclient
+  ```
+
+* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 
   ```bash
   python3.12 -m pip install -U pip setuptools wheel
@@ -105,6 +119,7 @@ export PATH="$HOME/.local/bin:$PATH"
   source /opt/openstack/venv/bin/activate
 
   pip install -U pip setuptools wheel
+  pip install "cryptography<44.0.0"
   pip install bcrypt==4.0.1 keystone==${PACKAGE_VERSION} python-openstackclient uwsgi
 
   deactivate
