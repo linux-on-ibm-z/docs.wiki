@@ -355,7 +355,17 @@ The binary will be generated in `$SOURCE_ROOT/envoy/bazel-bin/source/exe/envoy-s
 _**Notes:**_
 
 *   _Use ```--keep_going``` to allow Bazel to continue building and executing remaining Envoy targets/tests despite the non-critical base_pip3_aioquic and base_pip3_uvloop wheel build failures. These failures are confined to optional Python tooling and do not impact Envoy runtime or C++ test coverage._
-
+*   Few test cases may fail due to TLS certificate expiry. To renew the certificates follow, https://github.com/envoyproxy/envoy/tree/v1.39.0/test/common/tls/test_data#how-to-update-certificates
+*   Below test cases will fail if IPv6 is not enabled.
+  
+      ```
+      //test/integration:circuit_breakers_integration_test
+      //test/extensions/filters/http/rbac:rbac_filter_integration_test
+      //test/extensions/clusters/redis:redis_cluster_integration_test
+      //test/extensions/filters/network/redis_proxy:redis_proxy_integration_test
+      //test/extensions/filters/network/sni_dynamic_forward_proxy:proxy_filter_integration_test
+    //test/extentions/filters/udp/udp_proxy/session_filters/dynamic_forward_proxy:dynamic_forward_proxy_filter_integration_test
+      ```
 
 ### References:
 - https://github.com/envoyproxy/envoy/blob/v1.39.0/bazel/README.md
