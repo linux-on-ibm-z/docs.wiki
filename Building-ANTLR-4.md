@@ -6,11 +6,11 @@ Below are the versions of [ANTLR (ANother Tool for Language Recognition)](https:
 * Ubuntu 24.04 has `4.9.2-2`
 
 The instructions provided below specify the steps to build ANTLR v4.13.2 on Linux on IBM Z for the following distributions:
-* RHEL 8.10
-* SLES 15 SP6
+* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
-If only the Java runtime is required, then the pre-built jars for ANTLR v4.13.2 can be downloaded from [here](https://www.antlr.org/download.html).
+If only the Java runtime is required, then the pre-built jars for ANTLR version 4.13.2 can be downloaded from [here](https://www.antlr.org/download.html).
 
 If you want to build AntLR4 using manual steps, go to STEP 1
 
@@ -26,14 +26,14 @@ _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-## 1: Install dependencies.
+## 1. Install dependencies.
 
-*   RHEL 8.10
+*   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
     ```bash
     sudo yum install -y wget tar which curl diffutils --allowerasing
     ```
 
-*   SLES 15 SP6
+*   SLES (15 SP7, 16)
     ```bash
     sudo zypper install -y wget gzip tar curl xz diffutils
     ```
@@ -44,7 +44,7 @@ _**General Notes:**_
     sudo apt-get install -y wget tar curl diffutils
     ```
 
-## 2: Install Java
+## 2. Install Java
 
 ### 2.1. Download and install Java
 
@@ -60,12 +60,12 @@ _**General Notes:**_
 
 *  With OpenJDK 11:
 
-    *   RHEL 8.10
+    *   RHEL (8.10, 9.6, 9.7, 9.8)
         ```bash
         sudo yum install -y java-11-openjdk-devel
         ```
         
-    *   SLES 15 SP6
+    *   SLES 15 SP7
         ```bash
         sudo zypper install -y java-11-openjdk java-11-openjdk-devel
         ```
@@ -77,12 +77,12 @@ _**General Notes:**_
         ```
 *  With OpenJDK 17:
 
-    *   RHEL 8.10
+    *   RHEL (8.10, 9.6, 9.7, 9.8)
         ```bash
         sudo yum install -y java-17-openjdk-devel 
         ```
         
-    *   SLES 15 SP6
+    *   SLES (15 SP7, 16)
         ```bash
         sudo zypper install -y java-17-openjdk java-17-openjdk-devel
         ```
@@ -94,12 +94,12 @@ _**General Notes:**_
         ```
 *  With OpenJDK 21:
 
-    *   RHEL 8.10
+    *   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
         ```bash
         sudo yum install -y java-21-openjdk-devel
         ```
         
-    *   SLES 15 SP6
+    *   SLES (15 SP7, 16)
         ```bash
         sudo zypper install -y java-21-openjdk java-21-openjdk-devel
         ```
@@ -111,7 +111,7 @@ _**General Notes:**_
         ```
 
 
-_**Note:** At the time of creation of these build instructions, ANTLR was verified with  `Eclipse Adoptium Temurin Runtim (build 11.0.24+8, 17.0.12+7, 21.0.4+7)` and `IBM Semeru Runtime Open Edition (build 11.0.24+8, 17.0.12+7, 21.0.4+7)`._
+_**Note:** At the time of creation of these build instructions, ANTLR was verified with  `Eclipse Adoptium Temurin Runtim (build 11.0.32+9, 17.0.20+8, 21.0.12+8)` and `IBM Semeru Runtime Open Edition (build 11.0.32+9, 17.0.20+8, 21.0.12+8)`._
 
 ### 2.2. Set Environment variables
 
@@ -121,7 +121,7 @@ export JAVA_HOME=<path to installed java>
 export PATH=$JAVA_HOME/bin:$PATH
 ```
 
-## 3: If only the ANTLR Java runtime is required
+## 3. If only the ANTLR Java runtime is required
 
 ### 3.1. Download and install ANTLR pre-built binaries
 ```bash
@@ -152,21 +152,21 @@ antlr4 Hello.g4
 javac Hello*.java
 diff -w <(grun Hello r -tree <<<"hello world") <(echo "(r hello world)")
 ```
-## 4: If other ANTLR runtimes are required
+## 4. If other ANTLR runtimes are required
 
 ### 4.1. Install the required packages
 
-* RHEL 8.10
+* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 ```bash
-sudo yum install -y unzip xz libuuid-devel curl wget git make diffutils gcc gcc-c++ python38 cmake libarchive \
-  clang
+sudo yum install -y unzip xz libuuid-devel curl wget git make diffutils gcc gcc-c++ python3 cmake \
+    libarchive clang
 ```
 
-* SLES 15 SP6
+* SLES (15 SP7, 16)
 ```bash
-sudo zypper install -y unzip xz xz-devel libuuid-devel curl wget git make diffutils gcc13 gcc13-c++ python cmake \
-  clang7 gawk gdbm-devel libbz2-devel libdb-4_8-devel libffi-devel libnsl-devel libopenssl-devel libuuid-devel make \
-  ncurses-devel readline-devel sqlite3-devel tar tk-devel zlib-devel gzip
+sudo zypper install -y unzip xz xz-devel libuuid-devel curl wget git make diffutils gcc13 gcc13-c++ \
+    python cmake clang13 gawk gdbm-devel libbz2-devel libdb-4_8-devel libffi-devel libnsl-devel libopenssl-devel \
+    libuuid-devel make ncurses-devel readline-devel sqlite3-devel tar tk-devel zlib-devel gzip
 
 #switch to GCC 13
 sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-13 40
@@ -189,7 +189,7 @@ sudo apt-get install -y unzip xz-utils uuid-dev curl wget git make python3 bzip2
 cd $SOURCE_ROOT
 export GO_VERSION="1.19.5"
 export GOROOT=$SOURCE_ROOT/go
-wget -q https://storage.googleapis.com/golang/go"$GO_VERSION".linux-s390x.tar.gz
+wget -q https://golang.org/dl/go"$GO_VERSION".linux-s390x.tar.gz
 sudo tar -xzf go"$GO_VERSION".linux-s390x.tar.gz
 export PATH=$GOROOT/bin:$PATH
 export CC=gcc
@@ -240,7 +240,7 @@ DESTDIR=$SOURCE_ROOT/antlr4-4.13.2/runtime/Cpp/run make install
 _**Note:** If multiple gcc versions are installed, DCMAKE_CXX_COMPILER and DCMAKE_C_COMPILER flags can be used in cmake command to give correct version path._   
 _**Note:** ANTLR 4.13.2 runtimes supported for Linux on IBM Z are Java, Python, Go, NodeJS and C++._
   
-## 5: Test (Optional)  
+## 5. Test (Optional)  
 ```bash
 cd $SOURCE_ROOT/antlr4-4.13.2/runtime-testsuite
 mvn -Dtest=java.** test
@@ -255,4 +255,3 @@ mvn -Dtest=cpp.** test
 - https://github.com/antlr/antlr4/blob/master/doc/getting-started.md  
 - https://github.com/antlr/antlr4/blob/master/doc/antlr-project-testing.md  
 - https://github.com/antlr/antlr4/blob/master/doc/targets.md
-
