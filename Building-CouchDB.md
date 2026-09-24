@@ -1,161 +1,121 @@
 # Building CouchDB
 
-The instructions provided below specify the steps to build [CouchDB](https://couchdb.apache.org/) version 3.3.3 on Linux on IBM Z for the following distributions:
-* RHEL (7.8, 7.9)
-
-On RHEL (8.x, 9.x) and Ubuntu (20.04, 22.04), binary packages for CouchDB version 3.3.3 are available and can be installed using steps given [here](https://docs.couchdb.org/en/stable/install/unix.html#installation-using-the-apache-couchdb-convenience-binary-packages)
+The instructions provided below specify the steps to build [CouchDB](https://couchdb.apache.org/) version 3.5.2 on Linux on IBM Z for the following distributions:
+* RHEL (8.10, 9.6, 9.7, 9.8)
+* Ubuntu (22.04, 24.04)
 
 ### _**General Note:**_
  * _When following the steps below please use a standard permission user unless otherwise specified._
  * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-## Step 1 : Build CouchDB
+## 1. Build using script
 
-#### 1.1) Build using script
+If you'd like to build CouchDB using the manual steps, please go to STEP 2.
 
-   If you'd like to build CouchDB using the manual steps, please go to STEP 1.2.
-
-   Use the following commands to build CouchDB using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/CouchDB). Please make sure you have wget installed.
+Use the following commands to build CouchDB using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/CouchDB). Please make sure you have wget installed.
 
    ```shell
-   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/CouchDB/3.3.3/build_couchdb.sh
+   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/CouchDB/3.5.2/build_couchdb.sh
 
    # Build CouchDB
    bash build_couchdb.sh   [Provide -t option for executing build with tests]
    ```
 
-If the build completes successfully, go to STEP 2.2. In case of any errors, check `logs` for more details or go to STEP 1.2 to follow the manual build steps.
+If the build completes successfully, go to STEP 4. In case of any errors, check `logs` for more details or go to STEP 2 to follow the manual build steps.
 
-#### 1.2) Install dependencies
-
+## 2. Install Dependencies
 ```bash
-export SOURCE_ROOT=/<source_root>
-sudo yum install -y libicu-devel libcurl-devel wget tar m4 pkgconfig make libtool which rh-git227-git.s390x gcc-c++ gcc openssl-devel patch js-devel java-11-openjdk-devel perl-devel gettext-devel unixODBC-devel python3-devel ncurses-devel procps-ng
-#Enable git 2.27
-source /opt/rh/rh-git227/enable
-```       
-
-#### 1.3) Install needed python packages 
-```bash
-sudo pip3 install --upgrade wheel sphinx==5.3.0 sphinx_rtd_theme docutils==0.17 nose requests hypothesis virtualenv jinja2
+export SOURCE_ROOT=/<source_root>/
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/CouchDB/3.5.2/patch"
 ```
-
-#### 1.4) Install Erlang
-
-```bash
-cd $SOURCE_ROOT
-wget https://github.com/erlang/otp/releases/download/OTP-24.3.4.10/otp_src_24.3.4.10.tar.gz
-tar zxf otp_src_24.3.4.10.tar.gz
-cd otp_src_24.3.4.10
-export ERL_TOP="${SOURCE_ROOT}/otp_src_24.3.4.10"
-./configure --prefix=/usr
-make
-sudo make install
-```
- #### 1.5) Install Elixir 
- 
+### 2.1. Install Basic Dependencies
+* RHEL 8.10
   ```bash
-  cd $SOURCE_ROOT
-  git clone https://github.com/elixir-lang/elixir.git
-  cd elixir
-  git checkout v1.13.4
-  export LANG=en_US.UTF-8 
-  make
-  sudo make install
-  elixir -v
+  sudo yum install -y openssl openssl-devel libicu-devel gcc-c++ pkg-config libtool help2man python3.11 python3.11-devel python3.11-pip git mozjs60 mozjs60-devel perl-Test-Harness procps-ng
+  sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 60
   ```
+* RHEL (9.6, 9.7, 9.8)
+  ```bash
+  sudo yum install -y openssl openssl-devel libicu-devel gcc-c++ pkg-config libtool help2man python3.11 python3.11-devel python3.11-pip git mozjs78 mozjs78-devel perl-Test-Harness procps-ng
+  sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 60
+  ```
+* Ubuntu (22.04, 24.04)
+  ```bash
+  sudo apt-get update -y
+  sudo apt-get install -y libicu-dev openssl libssl-dev build-essential pkg-config libtool help2man python3 python3-dev python3-pip git libmozjs-102-dev python3-venv
+   ```
 
-#### 1.6) Install Node.js and NPM
-  
+ ### 2.2 Install Erlang 
+   ```bash
+   export ERLANG_VERSION="27.3"
+   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/${ERLANG_VERSION}/build_erlang.sh
+   bash build_erlang.sh -y -j OpenJDK21 
+   ```
+
+### 2.3 Install Elixir
+   ```bash
+   cd $SOURCE_ROOT
+   export ELIXIR_VERSION="v1.17.3"
+   git clone https://github.com/elixir-lang/elixir.git
+   cd elixir
+   git checkout ${ELIXIR_VERSION}
+   export LANG=C.utf8
+   export LC_ALL=C.utf8
+   make -j$(nproc)
+   sudo make install
+   elixir -v
+   ```
+ ### 2.4 Install Nodejs
   ```bash
   cd $SOURCE_ROOT
+  export NODE_VERSION="v18.20.8"
   sudo mkdir -p /usr/local/lib/nodejs
-  wget https://nodejs.org/dist/v14.21.3/node-v14.21.3-linux-s390x.tar.gz
-  sudo tar xzvf node-v14.21.3-linux-s390x.tar.gz -C /usr/local/lib/nodejs
-  sudo ln -s /usr/local/lib/nodejs/node-v14.21.3-linux-s390x/bin/* /usr/bin/
+  wget https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-s390x.tar.gz
+  sudo tar xzvf node-${NODE_VERSION}-linux-s390x.tar.gz -C /usr/local/lib/nodejs
+  export PATH=/usr/local/lib/nodejs/node-${NODE_VERSION}-linux-s390x/bin:$PATH
   node -v
   npm -v
   ```
 
-#### 1.7) Install chromedriver v105.0.0
-
+## 3. Download, configure and Install CouchDB
+  
   ```bash
   cd $SOURCE_ROOT
-  git clone -b 105.0.0 https://github.com/giggio/node-chromedriver.git
-  cd node-chromedriver
-  sed -i "s#process.arch === 'arm64' || process.arch === 'x64'#process.arch === 'arm64' || process.arch === 's390x' || process.arch === 'x64'#g" install.js
-  npm ci
-  npm pack
+  export PACKAGE_VERSION="3.5.2"
+  git clone https://github.com/apache/couchdb.git
+  cd couchdb
+  git checkout ${PACKAGE_VERSION}
+  export LD_LIBRARY_PATH=/usr/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
+  export SPIDERMONKEY_VERSION=60 #Only for RHEL 8.10
+  export SPIDERMONKEY_VERSION=78 #Only for RHEL 9.x
+  export SPIDERMONKEY_VERSION=102 #Only for Ubuntu 22.04 and Ubuntu 24.04
+  ./configure --spidermonkey-version ${SPIDERMONKEY_VERSION}
+  make release
   ```
-
-#### 1.8) Download the CouchDB source code
-```bash
-cd $SOURCE_ROOT
-git clone -b 3.3.3 https://github.com/apache/couchdb.git
-```
-
-#### 1.9) Build CouchDB
-
-```bash
-cd $SOURCE_ROOT/couchdb
-export LD_LIBRARY_PATH=/usr/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
-./configure
-cd src/fauxton/
-npm i $SOURCE_ROOT/node-chromedriver/chromedriver-105.0.0.tgz
-cd ../../
-make release
-```
-#### 1.10) Add user to CouchDB group 
-
-```bash
-sudo groupadd couchdb 
-sudo usermod -aG couchdb $(whoami)
-```
-
-#### 1.11) Copy couchdb folder to default location
-
-```bash
-sudo cp -r "${SOURCE_ROOT}/couchdb/rel/couchdb" /opt/
-```
-
-#### 1.12) Add Permissions
-
-```bash
-sudo chown "$(whoami)":couchdb -R /opt/couchdb
-sudo find /opt/couchdb -type d -exec chmod 0770 {} \;
-chmod 0644 /opt/couchdb/etc/*
-```
-
-
-#### 1.13) Create Admin user
-
-```bash
-sed -i 's/;admin = mysecretpassword/admin = mysecretpassword/' /opt/couchdb/etc/local.ini
-```
-  
-
-## Step 2: Testing (Optional)
-#### 2.1) Run all test cases
+## 4. Testing (Optional)
 ```bash
 cd "${SOURCE_ROOT}"/couchdb
 make check
 ```
-All tests should pass.
-
-#### 2.2) Start the CouchDB server
-```bash
-/opt/couchdb/bin/couchdb &
-```
-
-#### 2.3) Make sure it's up and running
-* Verify that the server is up and running by using the `curl http://127.0.0.1:5984/` command. The output should be similar to the following:
-```bash
-{"couchdb":"Welcome","version":"3.3.3","git_sha":"40afbcf","uuid":"27f2fbbab3e00326314af161c525677d","features":["access-ready","partitioned","pluggable-storage-engines","reshard","scheduler"],"vendor":{"name":"The Apache Software Foundation"}}
-```
-* To load Fauxton web UI in your browser, visit `http://127.0.0.1:5984/_utils/`
-
- _**Note:**_
-        _To connect to CouchDB from a different Machine, stop your CouchDB server and edit the `/opt/couchdb/etc/local.ini` file. Change the `bind_address` from `127.0.0.1` to `0.0.0.0`._
+_**Note:**_
+* _For User Registration, Security, First Run and  Running as a Daemon instructions please follow the  official documention: https://docs.couchdb.org/en/stable/install/unix.html#installation-from-source_
+  
+* couch_btree_prop_tests test related failures can be addressed by re-running tests after changing the timeout value as follows:_
+   ```
+   cd $SOURCE_ROOT/couchdb
+   curl -sSL ${PATCH_URL}/couch_btree_prop_tests.patch | git apply -
+   ```
+* couch_cfile_prop_tests test related failures can be addressed by re-running tests after changing the timeout value as follows:_
+   ```
+   cd $SOURCE_ROOT/couchdb
+   curl -sSL ${PATCH_URL}/couch_cfile_prop_tests.patch | git apply -
+   ```
+* mango_cursor test related failures can be addressed by re-running tests after changing the timeout value as follows:_
+   ```
+   cd $SOURCE_ROOT/couchdb
+   curl -sSL ${PATCH_URL}/mango_cursor.patch | git apply -
+   ```
 
 ### References:
 - [CouchDB Latest Documentation](https://docs.couchdb.org/en/latest/)
+- [Installation From Source](https://docs.couchdb.org/en/stable/install/unix.html#installation-from-source)
