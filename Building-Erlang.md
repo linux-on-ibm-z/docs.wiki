@@ -9,7 +9,7 @@ Below versions of Erlang are available in respective distributions at the time o
 *   Ubuntu 22.04 has `24.2.1`
 *   Ubuntu 24.04 has `25.3.2.8`
 
-The instructions provided below specify the steps to build [Erlang](https://www.erlang.org/) version 29.0.6 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Erlang](https://www.erlang.org/) version 29.1 on Linux on IBM Z for following distributions:
 *   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
@@ -25,10 +25,10 @@ If you want to build erlang using manual steps, go to STEP 1.2.
 Use the following commands to build erlang using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Erlang). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/29.0.6/build_erlang.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/29.1/build_erlang.sh
 
 # Build erlang
-bash build_erlang.sh   #[Provide -t option for executing build with tests and -j to specify java to be used from { IBM_Semeru_8, IBM_Semeru_11, Eclipse_Adoptium_Temurin_11, OpenJDK8, OpenJDK11, IBM_Semeru_17, IBM_Semeru_21, IBM_Semeru_25, Eclipse_Adoptium_Temurin_17, Eclipse_Adoptium_Temurin_21, Eclipse_Adoptium_Temurin_25, OpenJDK17, OpenJDK21, OpenJDK25 }]
+bash build_erlang.sh   #[Provide -t option for executing build with tests and -j to specify java to be used from { IBM_Semeru_8, IBM_Semeru_11, Eclipse_Adoptium_Temurin_11, OpenJDK8, OpenJDK11, IBM_Semeru_17, IBM_Semeru_21, IBM_Semeru_25, Eclipse_Adoptium_Temurin_17, Eclipse_Adoptium_Temurin_21, Eclipse_Adoptium_Temurin_25, OpenJDK8, OpenJDK11, OpenJDK17, OpenJDK21, OpenJDK25 }]
 ```
 
 If the build completes successfully, go to STEP 1.6. In case of error, check `logs` for more details or go to STEP 1.2 to follow manual build steps.
@@ -141,9 +141,9 @@ export PATH=$JAVA_HOME/bin:$PATH
  
 ```
 cd $SOURCE_ROOT
-wget https://github.com/erlang/otp/releases/download/OTP-29.0.6/otp_src_29.0.6.tar.gz
-tar -xzf otp_src_29.0.6.tar.gz
-cd otp_src_29.0.6
+wget https://github.com/erlang/otp/releases/download/OTP-29.1/otp_src_29.1.tar.gz
+tar -xzf otp_src_29.1.tar.gz
+cd otp_src_29.1
 ./configure --prefix=/usr
 make
 sudo make install
@@ -169,7 +169,7 @@ Eshell V16.3 (press Ctrl+G to abort, type help(). for help)
 Run the smoke tests
 
 ```
-cd $SOURCE_ROOT/otp_src_29.0.6
+cd $SOURCE_ROOT/otp_src_29.1
 export ERL_TOP=`pwd`
 make release_tests
 cd release/tests/test_server
