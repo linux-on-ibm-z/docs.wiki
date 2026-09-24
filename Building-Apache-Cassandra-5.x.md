@@ -1,12 +1,12 @@
 # Building Apache Cassandra
 
-The instructions provided below specify the steps to build [Apache Cassandra](http://cassandra.apache.org/) version 5.0.8 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [Apache Cassandra](http://cassandra.apache.org/) version 5.0.9 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.7)
+- RHEL (8.10, 9.6, 9.7, 9.8)
 - SLES (15 SP7, 16)
 - Ubuntu (22.04, 24.04)
 
-The binary for Apache Cassandra version 5.0.8 can be downloaded from [here](http://cassandra.apache.org/download/). Binary works for basic operations however it might not work for some functionality like auditlogging as it uses chronicle packages which needs s390x support.
+The binary for Apache Cassandra version 5.0.9 can be downloaded from [here](http://cassandra.apache.org/download/). Binary works for basic operations however it might not work for some functionality like auditlogging as it uses chronicle packages which needs s390x support.
 Please note that starting of server as mentioned in Step 3 below is the only verification performed on the binary.
 
 _**General Notes:**_
@@ -23,7 +23,7 @@ If you want to build Cassandra using manual steps, go to STEP 1.2.
 Use the following commands to build Cassandra using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/ApacheCassandra). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/5.0.8/build_cassandra.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/5.0.9/build_cassandra.sh
 
 # Build Cassandra
 bash build_cassandra.sh   [Provide -j for java to use [OpenJDK11, Temurin11, OpenJDK17, Temurin17], -t for executing build with tests]
@@ -45,7 +45,7 @@ export SOURCE_ROOT=/<source_root>/
   sudo yum install -y gcc-toolset-11 gcc-toolset-11-gcc gcc-toolset-11-gcc-c++ gcc-toolset-11-libatomic-devel gcc-toolset-11-libstdc++-devel
   ```
 
-- RHEL (9.6, 9.7)
+- RHEL (9.6, 9.7, 9.8)
   ```shell
   sudo yum install -y curl ant junit ant-junit git which gcc-c++ make automake autoconf libtool libstdc++ libstdc++-static.s390x tar wget patch words libXt-devel libX11-devel texinfo unzip maven procps gawk cmake golang
   ```
@@ -75,7 +75,7 @@ export SOURCE_ROOT=/<source_root>/
   ```shell
   sudo apt-get install -y curl ant ant-optional junit git tar g++ make automake autoconf libtool wget patch libx11-dev libxt-dev pkg-config texinfo locales-all unzip maven cmake golang
   ```
-### 1.3. Install python (Except Ubuntu 22.04)
+### 1.3. Install python (Except Ubuntu 22.04 and RHEL 9.8)
 ```shell
 wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Python3/3.11.0/build_python3.sh
 bash build_python3.sh -y
@@ -92,7 +92,7 @@ export MAVEN_OPTS="-Xmx2048m -Xss8m"
 
 ```shell
 cd $SOURCE_ROOT
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/5.0.8/patch/build_netty.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/5.0.9/patch/build_netty.sh
 bash build_netty.sh -y  # Provide -j for java to use [OpenJDK11, Temurin11, OpenJDK17, Temurin17]
 ```
 
@@ -178,7 +178,12 @@ cmake .. \
 
 make -j"$(nproc)"
 cd $SOURCE_ROOT/amazon-corretto-crypto-provider
-./gradlew build -Pclassifier=linux-s390x -x test
+
+# SLES 16 only:
+./gradlew build -Pclassifier=linux-s390x -x test -PskipNativeTests -x spotlessCppCheck -x spotlessCpp
+
+# All other distros:
+./gradlew build -Pclassifier=linux-s390x -x test -PskipNativeTests
 
 mvn install:install-file \
 -Dfile=build/lib/AmazonCorrettoCryptoProvider.jar \
@@ -201,7 +206,7 @@ sed -i 's/2.0.71/2.0.70/g' pom.xml
 mvn install -DskipTests -Dmaven.javadoc.skip=true -Dos.detected.classifier=linux-s390_64-fedora #only for RHEL
 /usr/share/maven/bin/mvn install -DskipTests -Dmaven.javadoc.skip=true -Dos.detected.classifier=linux-s390_64-suse #only for sles-16.0
 mvn install -DskipTests -Dmaven.javadoc.skip=true -Dos.detected.classifier=linux-s390_64-suse #only for sles
-mvn install -DskipTests -Dmaven.javadoc.skip=true -Dshow.os.detection=true #only for ubuntu (22.04, 24.04)
+mvn install -DskipTests -Dmaven.javadoc.skip=true #only for ubuntu (22.04, 24.04)
 ```
 
 ### 1.10. Install Ant (Only for RHEL 8.x and SLES)
@@ -239,9 +244,9 @@ sudo ldconfig /usr/local/lib64
 
 ```bash
 cd $SOURCE_ROOT/
-git clone -b cassandra-5.0.8 https://github.com/apache/cassandra.git
+git clone -b cassandra-5.0.9 https://github.com/apache/cassandra.git
 cd cassandra
-curl -sSL https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/5.0.8/patch/cassandra.patch | git apply
+curl -sSL https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/5.0.9/patch/cassandra.patch | git apply
 ```
 
 ### 1.13. Build
@@ -275,7 +280,7 @@ ant test
 ```bash
 sed -i '468s/?)/?) USING TIMESTAMP 1000/' test/unit/org/apache/cassandra/cql3/ViewPKTest.java
 sed -i '473s/SET/USING TIMESTAMP 2000 SET/' test/unit/org/apache/cassandra/cql3/ViewPKTest.java
-sed -i '/name="test.timeout"/ s/value.*/value="900000" \/>/' "${SOURCE_ROOT}/cassandra/build.xml"
+sed -i '/name="test.timeout"/ s/value.*/value="1000000" \/>/' "${SOURCE_ROOT}/cassandra/build.xml"
 ```
 
 4: `CompactionTaskTest` and `ProxyHandlerConnectionsTest` are observed to be flaky. They will pass on a couple of individual re-runs.
@@ -308,7 +313,7 @@ Start an interactive client as follows in another session after the server is re
 
     cqlsh
     Connected to Test Cluster at 127.0.0.1:9042
-    [cqlsh 6.2.0 | Cassandra 5.0.8-SNAPSHOT | CQL spec 3.4.7 | Native protocol v5]
+    [cqlsh 6.2.0 | Cassandra 5.0.9-SNAPSHOT | CQL spec 3.4.7 | Native protocol v5]
     Use HELP for help.
 
 Type in the following commands:
