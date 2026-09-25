@@ -16,7 +16,7 @@ Below versions of [Apache Tomcat](https://tomcat.apache.org/) are available in r
 
 Apache Tomcat binaries are available and can be downloaded from [here](http://tomcat.apache.org/). To use these binaries, different Java flavors can be installed on mentioned distributions.
 
-_**Note:** Apache Tomcat version 11.0.25 was verified at the time of creation of these instructions_
+_**Note:** Apache Tomcat version 11.0.26 was verified at the time of creation of these instructions_
 
 ## 1. Install Java
 ```
@@ -103,7 +103,7 @@ _**Note:** Apache Tomcat version 11.0.25 was verified at the time of creation of
         * Download and install Eclipse Adoptium Temurin Runtime (Java 17, Java 21 or Java 25) from [here](https://adoptium.net/releases.html?variant=openjdk17&jvmVariant=hotspot).
 
 
-_**Note:** At the time of creation of these build instructions, Apache Tomcat 11.0.25 was verified with `OpenJDK 17 (build 17.0.20+8), OpenJDK 21 (build 21.0.12+7) and OpenJDK 25 (build 25.0.4+10)`,  `Temurin-17 (build 17.0.20+8), Temurin-21 (build 21.0.12+7), Temurin-25 (build 25.0.4+10)` and `IBM Semeru Runtime Open Edition 17 (build 17.0.20+8), IBM Semeru Runtime Open Edition 21 (build 21.0.12+7) and IBM Semeru Runtime Open Edition 25 (build 25.0.4+10)`._
+_**Note:** At the time of creation of these build instructions, Apache Tomcat 11.0.26 was verified with `OpenJDK 17 (build 17.0.20+8), OpenJDK 21 (build 21.0.12+7) and OpenJDK 25 (build 25.0.4+10)`,  `Temurin-17 (build 17.0.20+8), Temurin-21 (build 21.0.12+7), Temurin-25 (build 25.0.4+10)` and `IBM Semeru Runtime Open Edition 17 (build 17.0.20+8), IBM Semeru Runtime Open Edition 21 (build 21.0.12+7) and IBM Semeru Runtime Open Edition 25 (build 25.0.4+10)`._
 
 ## 2. Set environment variables
 
@@ -125,5 +125,3 @@ Open ```http://<ip_address>:8080/``` in your browser to access Web UI.
 ## References:
 - [http://tomcat.apache.org/](http://tomcat.apache.org/)
 - https://tomcat.apache.org/tomcat-11.0-doc/manager-howto.html
-
-
