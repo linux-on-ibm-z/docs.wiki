@@ -1,12 +1,12 @@
 # Building Apache Cassandra
 
-The instructions provided below specify the steps to build [Apache Cassandra](http://cassandra.apache.org/) version 4.1.11 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [Apache Cassandra](http://cassandra.apache.org/) version 4.1.12 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+- RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 - SLES (15 SP7, 16)
 - Ubuntu (22.04, 24.04)
 
-The binary for Apache Cassandra version 4.1.11 can be downloaded from [here](http://cassandra.apache.org/download/). Binary works for basic operations however it might not work for some functionality like auditlogging as it uses chronicle packages which needs s390x support.
+The binary for Apache Cassandra version 4.1.12 can be downloaded from [here](http://cassandra.apache.org/download/). Binary works for basic operations however it might not work for some functionality like auditlogging as it uses chronicle packages which needs s390x support.
 Please note that starting of server as mentioned in Step 3 below is the only verification performed on the binary.
 
 _**General Notes:**_
@@ -23,7 +23,7 @@ If you want to build Cassandra using manual steps, go to STEP 1.2.
 Use the following commands to build Cassandra using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/ApacheCassandra). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/4.1.11/build_cassandra.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/4.1.12/build_cassandra.sh
 
 # Build Cassandra
 bash build_cassandra.sh   [Provide -j for java to use [Temurin11, OpenJDK11], -t for executing build with tests]
@@ -36,7 +36,7 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
 
 ```shell
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/4.1.11/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheCassandra/4.1.12/patch"
 ```
 
 - RHEL 8.10
@@ -44,7 +44,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
   ```shell
   sudo yum install -y curl git which gcc-c++ make automake autoconf libtool libstdc++ tar wget patch words libXt-devel libX11-devel unzip python39-devel procps gawk maven
   ```
-- RHEL (9.6, 9.7, 10.0, 10.1)
+- RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
   ```shell
   sudo yum install -y curl ant junit ant-junit git which gcc-c++ make automake autoconf libtool libstdc++ tar wget patch words libXt-devel libX11-devel texinfo unzip python3-devel maven procps gawk
   ```
@@ -59,19 +59,53 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 - Ubuntu 24.04
   ```shell
   sudo apt-get install -y curl ant ant-optional junit git tar g++ make automake autoconf libtool wget patch libx11-dev libxt-dev pkg-config texinfo locales-all unzip maven 
-  
-  # Dependecies for installing python3.11
-  sudo apt-get install -y gcc libbz2-dev libdb-dev libffi-dev libgdbm-dev liblzma-dev libncurses-dev libreadline-dev libsqlite3-dev libssl-dev tk-dev uuid-dev xz-utils zlib1g-dev
   ```  
-#### 1.3. Install Python (Only for Ubuntu 24.x)
+#### 1.3. Install Python 3.11.4
+
+Python 3.11.4 is required for `cqlsh` on RHEL 10.x, SLES 16 and Ubuntu 24.04.
+
+- RHEL 10.x
+
+  ```shell
+  sudo yum install -y gcc gcc-c++ make wget tar \
+      openssl-devel bzip2-devel libffi-devel zlib-devel \
+      xz-devel readline-devel sqlite-devel ncurses-devel
+  ```
+
+- SLES 16
+
+  ```shell
+  sudo zypper install -y \
+      gcc gcc-c++ make wget tar \
+      libopenssl-devel libbz2-devel libffi-devel \
+      xz-devel readline-devel sqlite3-devel ncurses-devel
+  ```
+
+- Ubuntu 24.04
+
+  ```shell
+  sudo apt-get update
+  sudo apt-get install -y gcc g++ libbz2-dev libdb-dev libffi-dev libgdbm-dev \
+      liblzma-dev libncurses-dev libreadline-dev libsqlite3-dev libssl-dev \
+      make tar tk-dev uuid-dev wget xz-utils zlib1g-dev
+  ```
+
+Build Python 3.11.4:
+
 ```shell
-  wget https://www.python.org/ftp/python/3.11.4/Python-3.11.4.tgz
-  tar -xzf Python-3.11.4.tgz
-  cd $SOURCE_ROOT/Python-3.11.4
-  ./configure --prefix=/usr/local
-  cd $SOURCE_ROOT/Python-3.11.4
-  make
-  sudo make install
+cd $SOURCE_ROOT
+wget https://www.python.org/ftp/python/3.11.4/Python-3.11.4.tgz
+tar -xzf Python-3.11.4.tgz
+cd $SOURCE_ROOT/Python-3.11.4
+./configure --prefix=/usr/local
+make
+sudo make altinstall
+```
+
+Set Python 3.11.4 for `cqlsh`:
+
+```shell
+export CQLSH_PYTHON=/usr/local/bin/python3.11
 ```
 
 #### 1.4. Install netty-tcnative
@@ -81,6 +115,7 @@ cd $SOURCE_ROOT
 wget -q "${PATCH_URL}/build_netty.sh"
 bash build_netty.sh -y  # Provide -j for java to use [Temurin11, OpenJDK11]
 ```
+_**Note:**_ OpenJDK11 is not supported on RHEL 10.x and SLES 16. Use Temurin11 on these distributions.
 
 #### 1.5. Install Java
 
@@ -118,7 +153,7 @@ cd $SOURCE_ROOT
 git clone -b netty-4.1.58.Final https://github.com/netty/netty.git
 cd netty
 curl -sSL ${PATCH_URL}/netty.patch | git apply
-mvn install -DskipTests -Dmaven.javadoc.skip=true
+mvn -T 1C install -DskipTests -Dmaven.javadoc.skip=true
 ```
 
 #### 1.8. Build Chronicle-bytes
@@ -127,8 +162,8 @@ mvn install -DskipTests -Dmaven.javadoc.skip=true
 cd $SOURCE_ROOT
 git clone -b chronicle-bytes-2.20.111 https://github.com/OpenHFT/Chronicle-Bytes
 cd Chronicle-Bytes
-curl -sSL ${PATCH_URL}$/bytes.patch | git apply
-mvn install -DskipTests -Dmaven.javadoc.skip=true
+curl -sSL ${PATCH_URL}/bytes.patch | git apply
+mvn -T 1C install -DskipTests -Dmaven.javadoc.skip=true
 ```
 
 #### 1.9. Install Ant (Only for RHEL 8.x and SLES)
@@ -149,6 +184,9 @@ export LANG="en_US.UTF-8"
 export JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF8"
 export CASSANDRA_USE_JDK11=true
 export LD_LIBRARY_PATH=$SOURCE_ROOT/netty-tcnative/boringssl-static/target/native-jar-work/META-INF/native/:$SOURCE_ROOT/netty/transport-native-epoll/target/classes/META-INF/native/
+
+# Required on RHEL 10.x, SLES 16 and Ubuntu 24.04
+export CQLSH_PYTHON=/usr/local/bin/python3.11
 ```
 
 Create the necessary links
@@ -162,9 +200,11 @@ sudo ldconfig /usr/local/lib64
 
 ```bash
 cd $SOURCE_ROOT/
-git clone -b cassandra-4.1.11 https://github.com/apache/cassandra.git
+git clone -b cassandra-4.1.12 https://github.com/apache/cassandra.git
 cd cassandra
-curl -sSL ${PATCH_URL}$/cassandra.patch | git apply
+curl -sSL ${PATCH_URL}/cassandra.patch | git apply
+# Only on RHEL 10.x, run:
+sed -i 's/egrep -c/grep -E -c/g' conf/cassandra-env.sh
 # Use JVM default for stack size
 sed -i "/Xss/d" build.xml
 sed -i "/Xss/d" conf/jvm-server.options
