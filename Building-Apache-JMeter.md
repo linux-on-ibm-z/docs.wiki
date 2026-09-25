@@ -2,9 +2,9 @@
 
 Below versions of [Apache JMeter](https://jmeter.apache.org/index.html) are available in respective distributions at the time of creation of these instructions:
 
-*    Ubuntu (22.04, 24.04, 25.04) has `2.13-5`
+*    Ubuntu (22.04, 24.04) has `2.13-5`
 
-#### _General Notes:_  
+_**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._   
 
@@ -12,7 +12,7 @@ Apache Jmeter binaries are available and can be downloaded from [here](https://a
 
 _**Note:** Apache JMeter(v5.6.3) was verified at the time of creation of these instructions_
 
-#### 1. Build libffi library (only needed for AdoptOpenJDK8 on Ubuntu, SLES and RHEL 9.x)
+## 1. Build libffi library (only needed for AdoptOpenJDK8 on Ubuntu, SLES and RHEL 9.x)
 
 ```
 cd $SOURCE_ROOT/
@@ -26,15 +26,15 @@ sudo ldconfig
 sudo ldconfig /usr/local/lib64
 ```
 
-#### 2. Install Java 
+## 2. Install Java 
 
-*	RHEL (8.10, 9.4, 9.5, 9.6, 10.0)
+*	RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 
 	* With IBM Semeru Runtime (previously known as AdoptOpenJDK openj9)
 		```
 		sudo yum install -y tar wget curl fontconfig
 		```
-		* Download and install IBM Semeru Runtime (Java 8, 11, 17 or 21) from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
+		* Download and install IBM Semeru Runtime (Java 8, 11, 17 (except on RHEL 10.x) or 21) from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
 
 	* With Eclipse Adoptium Temurin Runtime (previously known as AdoptOpenJDK hotspot)
 		```
@@ -64,7 +64,7 @@ sudo ldconfig /usr/local/lib64
 		sudo yum install -y java-21-openjdk tar wget curl
 		```	
 
-*	SLES 15 SP6
+*	SLES (15 SP7, 16)
 
 	* With IBM Semeru Runtime (previously known as AdoptOpenJDK openj9)
 		```
@@ -101,21 +101,21 @@ sudo ldconfig /usr/local/lib64
 		sudo zypper install -y java-21-openjdk tar wget gzip curl
 		```	
 
-*	Ubuntu (22.04, 24.04, 25.04)
+*	Ubuntu (22.04, 24.04)
 
 	* With IBM Semeru Runtime (previously known as AdoptOpenJDK openj9)
 		```
 		 sudo apt-get update
 		 sudo apt-get install -y tar wget libfontconfig1
 		```
-		* Download and install IBM Semeru Runtime (Java 8, 11, 17 or 21) on all above mentioned distribution (except ub25.04) from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
+		* Download and install IBM Semeru Runtime (Java 8, 11, 17 or 21) from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
 
 	* With Eclipse Adoptium Temurin Runtime (previously known as AdoptOpenJDK hotspot)
 		```
 		 sudo apt-get update
 		 sudo apt-get install -y tar wget libfontconfig1
 		```
-		* Download and install Eclipse Adoptium Temurin Runtime (11, 17 or 21) from [here](https://adoptium.net/temurin/releases?version=21&mode=filter&os=any&arch=any).
+		* Download and install Eclipse Adoptium Temurin Runtime (Java 11, 17 or 21) from [here](https://adoptium.net/temurin/releases?version=21&mode=filter&os=any&arch=any).
 
 		* Download and install Eclipse Adoptium Temurin Runtime (Java 8) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u282-b08/OpenJDK8U-jdk_s390x_linux_hotspot_8u282b08.tar.gz).
 
@@ -143,15 +143,14 @@ sudo ldconfig /usr/local/lib64
 
 _**Note:** At the time of creation of these build instructions, versions (jdk8u372-b07\_openj9-0.38.0) (build jdk11.0.19+7) (build jdk-17.0.7+7) of Semeru runtime and versions (jdk8u282-b08) (build jdk-11.0.19+7) (build jdk-17.0.7+7) (build jdk-21.0.7_6) of Temurin runtime were used._
 
-#### 3. Set environment variables   
+## 3. Set environment variables   
 
    ```
    export JAVA_HOME=<path to java>
    export PATH=$JAVA_HOME/bin:$PATH
    ```  
 
-
-#### 4. Comment out G1GC algorithm as it is unimplemented in OpenJDK zero variant (only for Openjdk8 and Temurin8)
+## 4. Comment out G1GC algorithm as it is unimplemented in OpenJDK zero variant (only for Openjdk8 and Temurin8)
 * Edit `/<source_root>/<apache-jmeter-directory>/bin/jmeter` on line 185
 	```	
 	# Finally, some tracing to help in case things go astray:
@@ -164,13 +163,12 @@ _**Note:** At the time of creation of these build instructions, versions (jdk8u3
 	# Always dump on OOM (does not cost anything unless triggered)
 	```
 
-
-#### 5. Check installed JMeter version
+## 5. Check installed JMeter version (Optional)
 
 ```
 export PATH=$SOURCE_ROOT/<apache-jmeter-directory>/bin:$PATH
 jmeter --version
 ```
 
-### References:
+## References:
 - http://jmeter.apache.org/
