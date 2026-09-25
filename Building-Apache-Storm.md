@@ -6,7 +6,7 @@
 
 Apache Storm binaries are available and can be downloaded from [here](https://storm.apache.org/downloads.html).
 
-_**Note:** Apache Storm version 3.0.0 was verified at the time of creation of these instructions_
+_**Note:** Apache Storm version 3.1.0 was verified at the time of creation of these instructions_
 
 ## 1. Install dependencies
 ```
@@ -86,4 +86,4 @@ Note: Please refer to [Storm docs](https://storm.apache.org/releases/current/Tut
 	
 ## References:
 - http://storm.apache.org/releases/current/index.html
-- https://github.com/apache/storm/blob/v3.0.0/DEVELOPER.md
+- https://github.com/apache/storm/blob/v3.1.0/DEVELOPER.md
