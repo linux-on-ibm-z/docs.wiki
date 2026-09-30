@@ -5,7 +5,7 @@ Below versions of Elasticsearch are available in respective distributions at the
 The instructions provided below specify the steps to build [Elasticsearch](https://www.elastic.co/products/elasticsearch) version 9.4.3 on Linux on IBM Z for following distributions:
 
 * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
-* SLES (15 SP7)
+* SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
 ### Prerequisites:
@@ -100,7 +100,7 @@ export DOCKER_BUILD_NETWORK_OPTS="${DOCKER_BUILD_NETWORK_OPTS:---network=host}"
   command -v python3.9 >/dev/null 2>&1 && export PYTHON_BIN="${PYTHON_BIN:-python3.9}"
   ```
 
-* SLES (15 SP7)
+* SLES (15 SP7, 16)
 
   ```bash
   sudo zypper install -y curl git gzip tar wget patch make gcc gcc-c++ fontconfig dejavu-fonts gawk bzip2 zip unzip zlib-devel libxml2-devel libexpat1 python3 python3-devel python3-pip cmake ninja
