@@ -2,17 +2,16 @@
 
 Below versions of Apache HTTP Server are available in respective distributions at the time of creation of these build instructions:
 *    RHEL 8.10 has `2.4.37`
-*    RHEL (9.6, 9.7) have `2.4.62`
-*    RHEL (10.0, 10.1) have `2.4.63`
+*    RHEL (9.6, 9.7, 9.8) have `2.4.62`
+*    RHEL (10.0, 10.1,10.2) have `2.4.63`
 *    SLES (15 SP7, 16) have `2.4.66`
 *    Ubuntu 22.04 has `2.4.52`
 *    Ubuntu 24.04 has `2.4.58`
-*    Ubuntu 25.10 has `2.4.64`
 
 The instructions provided below specify the steps to build [Apache HTTP Server](https://httpd.apache.org/) version 2.4.68 on Linux on IBM Z for following distributions:
-*	RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+*	RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *	SLES (15 SP7, 16)
-*	Ubuntu (22.04, 24.04, 25.10)
+*	Ubuntu (22.04, 24.04)
 
 _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -34,12 +33,12 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
 
 ## 2. Build Apache HTTP Server
 ### 2.1. Install dependencies
-* RHEL (8.10, 9.6, 9.7)
+* RHEL (8.10, 9.6, 9.7, 9.8)
   ```sh
   sudo yum install -y git openssl openssl-devel python3 gcc libtool autoconf make pcre pcre-devel libxml2 libxml2-devel expat-devel diffutils file which wget tar procps
   ```
 
-* RHEL (10.0, 10.1)
+* RHEL (10.0, 10.1, 10.2)
   ```sh
   sudo yum install -y git openssl openssl-devel python3 gcc libtool autoconf make pcre2 pcre2-devel libxml2 libxml2-devel expat-devel diffutils file which wget tar procps
   ```
@@ -49,13 +48,13 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
   sudo zypper install -y git openssl libopenssl-devel python3 gcc libtool autoconf make libpcre1 pcre-devel libxml2-tools libxml2-devel libexpat-devel which wget tar awk
   ```
 
-* Ubuntu (22.04, 24.04, 25.10)
+* Ubuntu (22.04, 24.04)
   ```sh
   sudo apt-get update
   sudo apt-get install -y git python3 openssl gcc autoconf2.69 make libtool-bin libpcre3-dev libxml2-dev libexpat1 libexpat1-dev wget tar
   sudo update-alternatives --install /usr/bin/python python /usr/bin/python3 1
   sudo update-alternatives --install /usr/bin/autoconf autoconf /usr/bin/autoconf2.69 1
-	sudo update-alternatives --set autoconf /usr/bin/autoconf2.69
+  sudo update-alternatives --set autoconf /usr/bin/autoconf2.69
   ```
 
 ### 2.2. Extract Apache HTTP source code (and supporting packages)
