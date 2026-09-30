@@ -1,6 +1,6 @@
 # Building Falco
 
-The instructions provided below specify the steps to build [Falco](https://falco.org/) version 0.44.1 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Falco](https://falco.org/) version 0.45.0 on Linux on IBM Z for following distributions:
 
 *    RHEL (8.10, 9.6, 9.8, 10.1, 10.2)
 *    SLES 15 SP7
@@ -19,7 +19,7 @@ If you want to build Falco using manual steps, go to step 2.
 Use the following commands to build Falco using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Falco). Please make sure you have wget installed.
 
 ```
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.44.1/build_falco.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.0/build_falco.sh
 
 # Run bash build_falco.sh -h to see all available options
 bash build_falco.sh
@@ -29,7 +29,7 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
 ## 2. Install dependencies
   ```
   export SOURCE_ROOT=/<source_root>/
-  PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.44.1/patch"
+  PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.0/patch"
   ```
 
 ### 2.1.  Install Basic Dependencies
@@ -74,13 +74,13 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
     ```bash
     sudo apt-get update
     sudo apt-get install -y git cmake libssl-dev build-essential pkg-config autoconf wget curl patch libtool libelf-dev gcc gcc-13 g++-13 rpm linux-headers-$(uname -r) linux-tools-$(uname -r) kmod clang llvm
-
     sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-13 100 --slave /usr/bin/g++ g++ /usr/bin/g++-13
+    
     export CC=$(which gcc)
     export CXX=$(which g++)
     ```
 
-### 2.2. Install CMake 3.28.3 (Only for RHEL 8.10, RHEL 9.6, Ubuntu 22.04)
+### 2.2. Install CMake 3.28.3 (Only for RHEL 8.10, Ubuntu 22.04)
 ```bash
 cd $SOURCE_ROOT
 wget -q https://cmake.org/files/v3.28/cmake-3.28.3.tar.gz
@@ -96,7 +96,7 @@ cmake --version
 ### 2.3. Install Go
 ```bash
 cd $SOURCE_ROOT
-export GO_VERSION="1.25.0"
+export GO_VERSION="1.26.0"
 wget -q https://go.dev/dl/go"${GO_VERSION}".linux-s390x.tar.gz
 chmod ugo+r go"$GO_VERSION".linux-s390x.tar.gz
 sudo tar -C /usr/local -xzf go"$GO_VERSION".linux-s390x.tar.gz
@@ -121,10 +121,10 @@ sudo make install
 ### 2.5. Build container plugin
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b plugins/container/v0.7.1 https://github.com/falcosecurity/plugins.git
+git clone --depth 1 -b plugins/container/v0.7.4 https://github.com/falcosecurity/plugins.git
 cd plugins/plugins/container
 make libcontainer.so
-tar zcf $SOURCE_ROOT/container-0.7.1-linux-s390x.tar.gz libcontainer.so
+tar zcf $SOURCE_ROOT/container-0.7.4-linux-s390x.tar.gz libcontainer.so
 ```
 
 ## 3. Build and Install
@@ -132,7 +132,7 @@ tar zcf $SOURCE_ROOT/container-0.7.1-linux-s390x.tar.gz libcontainer.so
 ### 3.1. Download source
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b 0.44.1 https://github.com/falcosecurity/falco.git
+git clone --depth 1 -b 0.45.0 https://github.com/falcosecurity/falco.git
 cd falco
 ```
 
@@ -231,79 +231,12 @@ _**Note:** Run `sudo falco --help` to see available options to run Falco. By def
   sudo falco -o engine.kind=kmod                                     # For rest
   ```
 
-Output similar to following will be seen
-```bash
-Tue Jun 30 16:52:59 2026: Falco version: 0.44.1 (s390x)
-Tue Jun 30 16:52:59 2026: Falco initialized with configuration files:
-Tue Jun 30 16:52:59 2026:    /etc/falco/config.d/falco.container_plugin.yaml | schema validation: ok
-Tue Jun 30 16:52:59 2026:    /etc/falco/falco.yaml | schema validation: ok
-Tue Jun 30 16:52:59 2026: System info: Linux version 6.12.0-124.45.1.el10_1.s390x (mockbuild@2a6027cd43144619bdb7d180f6911d83) (gcc (GCC) 14.3.1 20250617 (Red Hat 14.3.1-2), GNU ld version 2.41-58.el10_1.2) #1 SMP Tue Mar 10 19:58:50 EDT 2026
-Tue Jun 30 16:52:59 2026: Loaded plugin 'container@0.7.1' from file /usr/share/falco/plugins/libcontainer.so
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'podman' container engine.
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/run/podman/podman.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'docker' container engine.
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/var/run/docker.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'cri' container engine.
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/run/containerd/containerd.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/run/crio/crio.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/run/k3s/containerd/containerd.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'containerd' container engine.
-Tue Jun 30 16:52:59 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'lxc' container engine.
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'libvirt_lxc' container engine.
-Tue Jun 30 16:52:59 2026: [libs]: container: Enabled 'bpm' container engine.
-Tue Jun 30 16:52:59 2026: Loading rules from:
-Tue Jun 30 16:52:59 2026:    /etc/falco/falco_rules.yaml | schema validation: ok
-Tue Jun 30 16:52:59 2026:    /etc/falco/falco_rules.local.yaml | schema validation: none
-Tue Jun 30 16:52:59 2026: The chosen syscall buffer dimension is: 8388608 bytes (8 MBs)
-Tue Jun 30 16:52:59 2026: Starting health webserver with threadiness 2, listening on 0.0.0.0:8765
-Tue Jun 30 16:52:59 2026: Loaded event sources: syscall
-Tue Jun 30 16:52:59 2026: Enabled event sources: syscall
-Tue Jun 30 16:52:59 2026: Opening 'syscall' source with Kernel module
-Tue Jun 30 16:52:59 2026: [libs]: Trying to open the right engine!
-```
-
 ### 5.2. Run Falco with modern eBPF probe driver (default) (except RHEL 8.x)
 
 ```bash
 sudo falco
 ```
-
-Output similar to following will be seen
-```bash
-Tue Jun 30 16:54:42 2026: Falco version: 0.44.1 (s390x)
-Tue Jun 30 16:54:42 2026: Falco initialized with configuration files:
-Tue Jun 30 16:54:42 2026:    /etc/falco/config.d/falco.container_plugin.yaml | schema validation: ok
-Tue Jun 30 16:54:42 2026:    /etc/falco/falco.yaml | schema validation: ok
-Tue Jun 30 16:54:42 2026: System info: Linux version 6.12.0-124.45.1.el10_1.s390x (mockbuild@2a6027cd43144619bdb7d180f6911d83) (gcc (GCC) 14.3.1 20250617 (Red Hat 14.3.1-2), GNU ld version 2.41-58.el10_1.2) #1 SMP Tue Mar 10 19:58:50 EDT 2026
-Tue Jun 30 16:54:42 2026: Loaded plugin 'container@0.7.1' from file /usr/share/falco/plugins/libcontainer.so
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'podman' container engine.
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/run/podman/podman.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'docker' container engine.
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/var/run/docker.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'cri' container engine.
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/run/containerd/containerd.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/run/crio/crio.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/run/k3s/containerd/containerd.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'containerd' container engine.
-Tue Jun 30 16:54:42 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'lxc' container engine.
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'libvirt_lxc' container engine.
-Tue Jun 30 16:54:42 2026: [libs]: container: Enabled 'bpm' container engine.
-Tue Jun 30 16:54:42 2026: Loading rules from:
-Tue Jun 30 16:54:42 2026:    /etc/falco/falco_rules.yaml | schema validation: ok
-Tue Jun 30 16:54:42 2026:    /etc/falco/falco_rules.local.yaml | schema validation: none
-Tue Jun 30 16:54:42 2026: The chosen syscall buffer dimension is: 8388608 bytes (8 MBs)
-Tue Jun 30 16:54:42 2026: Starting health webserver with threadiness 2, listening on 0.0.0.0:8765
-Tue Jun 30 16:54:42 2026: Loaded event sources: syscall
-Tue Jun 30 16:54:42 2026: Enabled event sources: syscall
-Tue Jun 30 16:54:42 2026: Opening 'syscall' source with modern BPF probe.
-Tue Jun 30 16:54:42 2026: One ring buffer every '2' CPUs.
-Tue Jun 30 16:54:42 2026: [libs]: Trying to open the right engine!
-```
-
 ## Reference:
 - https://falco.org/docs/ - Official Falco documentation
 - https://falco.org/docs/developer-guide/source/#load-latest-falco-kernel-module
+- https://falco.org/docs/getting-started/running/ - Running Falco guide
