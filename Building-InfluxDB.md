@@ -5,7 +5,7 @@ Below version of InfluxDB is available in respective distributions at the time o
 * Ubuntu (22.04, 24.04) have `1.6.7`
 * SLES 16 has `1.11.6` and `2.7.10`
 
-The instructions provided below specify the steps to build [InfluxDB](https://www.influxdata.com/products/influxdb/) version 3.10.0 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [InfluxDB](https://www.influxdata.com/products/influxdb/) version 3.11.4 on Linux on IBM Z for the following distributions:
 * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
@@ -21,7 +21,7 @@ If you want to build InfluxDB using manual steps, go to Step 2.
 Use the following commands to build InfluxDB using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/InfluxDB). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.10.0/build_influxdb.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.11.4/build_influxdb.sh
 # Build InfluxDB
 bash build_influxdb.sh   [Provide -t option for executing build with tests]
 ```
@@ -31,7 +31,7 @@ In case of error, check `logs` for more details or go to STEP 2 to follow manual
 ## 2. Install dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.10.0/patch
+PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.11.4/patch
 ```
 ### 2.1. Install Basic Dependencies
 * RHEL 8.10
@@ -56,10 +56,10 @@ PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Influx
   # Only for SLES 15 SP7
   python311 python311-devel python311-pip libexpat1
   sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 60
-  sudo zypper install -y gcc15 gcc15-c++
-  sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-15 60
-  sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-15 60
-  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-15 60
+  sudo zypper install -y gcc14 gcc14-c++
+  sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-14 60
+  sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 60
+  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 60
   ```
 
 * Ubuntu 22.04
@@ -119,7 +119,7 @@ cargo install cargo-nextest --locked # If you need to run InfluxDB test suite
 ### 3.1 Setup Arrow-rs
 ```bash
 cd $SOURCE_ROOT
-git clone -b 57.3.0 --depth 1  https://github.com/apache/arrow-rs.git
+git clone -b 57.3.1 --depth 1  https://github.com/apache/arrow-rs.git
 cd arrow-rs
 curl -sSL ${PATCH_URL}/arrow.patch | git apply || error "arrow.patch"
 ```
@@ -145,9 +145,6 @@ cmake -G Ninja -B build/sysroot -S . \
     -DCMAKE_CXX_COMPILER_WORKS=ON
 cmake --build build/sysroot --target install
 cmake --build build/sysroot --target dist
-mkdir dist-my-platform
-cp build/toolchain/dist/* build/sysroot/dist/* dist-my-platform
-./ci/merge-artifacts.sh
 
 cd $SOURCE_ROOT
 rustup target add wasm32-wasip2
@@ -171,7 +168,7 @@ cd $SOURCE_ROOT
 git clone https://github.com/influxdata/datafusion-udf-wasm
 cd datafusion-udf-wasm
 git checkout -b for-influxdb 89ab4ae6312c3a44859ddd43d9df4d4300d3086a
-export WASI_SDK_LOCAL_TARBALL="$SOURCE_ROOT/wasi-sdk/build/sysroot/dist/wasi-sysroot-24.0.tar.gz"
+export WASI_SDK_LOCAL_TARBALL="$(ls $SOURCE_ROOT/wasi-sdk/build/sysroot/dist/wasi-sysroot-*.tar.gz | head -n1)"
 just guests::python::build-release
 
 mkdir -p out
@@ -184,11 +181,14 @@ cargo run --bin=compile --features="all-arch" --release -- \
 ### 3.3 Build and install InfluxDB
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b v3.10.0 https://github.com/influxdata/influxdb.git
+git clone --depth 1 -b v3.11.4 https://github.com/influxdata/influxdb.git
 cd influxdb
 curl -sSL ${PATCH_URL}/influxdb.patch | git apply || error "influxdb.patch"
 sed -i "s|SOURCE_ROOT|$SOURCE_ROOT|g" Cargo.toml
 sed -i "s|SOURCE_ROOT|$SOURCE_ROOT|g" core/iox_query_udf/build.rs
+cargo update -p arrow -p arrow-arith -p arrow-array -p arrow-buffer -p arrow-cast \
+    -p arrow-csv -p arrow-data -p arrow-flight -p arrow-ipc -p arrow-json -p arrow-ord \
+    -p arrow-row -p arrow-schema -p arrow-select -p arrow-string -p parquet
 cargo build --profile release
 sudo cp ./target/release/influxdb3 /usr/bin
 ```
@@ -199,7 +199,7 @@ influxdb3 --version
 ```
 Output should be similar to:
 ```bash
-influxdb3 InfluxDB 3 Core, 3.10.0, revision a1e8994464c3fe0b44ee85e95c0714ad557ed7fc
+influxdb3 InfluxDB 3 Core, 3.11.4, revision 935d4e0523159fc9ab130fa85d3162565a1e0b26
 ```
 
 ### 3.5 Start the InfluxDB service (optional)
@@ -213,5 +213,5 @@ cd $SOURCE_ROOT/influxdb
 cargo nextest run --workspace --nocapture --no-fail-fast
 ```
 ## References:
-- https://github.com/influxdata/influxdb/blob/v3.10.0/CONTRIBUTING.md#building-from-source
+- https://github.com/influxdata/influxdb/blob/v3.11.4/CONTRIBUTING.md#building-from-source
 - https://docs.influxdata.com/influxdb3/core/get-started/
