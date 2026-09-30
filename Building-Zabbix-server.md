@@ -10,7 +10,7 @@ Below versions of [Zabbix](https://www.zabbix.com/) server are available in resp
 
 **Note:** Ubuntu 24.04 does not provide a `zabbix-server` package in its default repositories at the time of creation of these build instructions.
 
-The instructions provided below specify the steps to build Zabbix server version 7.0.30 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build Zabbix server version 7.0.31 on Linux on IBM Z for following distributions:
 *    RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
 *    SLES (15 SP7, 16)
 *    Ubuntu (22.04, 24.04)
@@ -25,10 +25,10 @@ The instructions provided below specify the steps to build Zabbix server version
 
 If you want to build Zabbix server using manual steps, go to STEP 2.
 
-Use the following commands to build Zabbix server using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix). Please make sure you have `wget` installed.
+Use the following commands to build Zabbix server using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/7.0.31). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.30/build_zabbixserver.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.31/build_zabbixserver.sh
 
 # Build Zabbix server
 bash build_zabbixserver.sh
@@ -170,8 +170,8 @@ sudo make install
 
     ```bash
     cd $SOURCE_ROOT
-    git clone --branch 7.0.30 --depth 1 https://github.com/zabbix/zabbix.git zabbix-7.0.30
-    cd zabbix-7.0.30
+    git clone --branch 7.0.31 --depth 1 https://github.com/zabbix/zabbix.git zabbix-7.0.31
+    cd zabbix-7.0.31
     export CFLAGS="-std=gnu99"
     ./bootstrap.sh tests
     ```
@@ -179,7 +179,7 @@ sudo make install
  * Build and install Zabbix server
 
     ```bash
-    cd $SOURCE_ROOT/zabbix-7.0.30
+    cd $SOURCE_ROOT/zabbix-7.0.31
     ./configure --enable-server --enable-agent --enable-proxy --with-mysql --with-unixodbc --enable-ipv6 --with-net-snmp --with-libcurl --with-libxml2 --with-libpcre2
     make -j$(nproc)
     make dbschema -j$(nproc)
@@ -188,7 +188,7 @@ sudo make install
 
  * Run Tests (optional)
     ```bash
-    cd $SOURCE_ROOT/zabbix-7.0.30
+    cd $SOURCE_ROOT/zabbix-7.0.31
     TZ=Europe/Riga make tests
     ```
 
