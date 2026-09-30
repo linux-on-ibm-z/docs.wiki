@@ -5,11 +5,10 @@ Below versions of Ruby on Rails are available in respective distributions at the
   * SLES 15 SP7 has `5.2.3`
   * Ubuntu 22.04 has `6.1.4.1`
   * Ubuntu 24.04 has `6.1.7.3`
-  * Ubuntu 25.10 has `7.2.2.1`
   
-The instructions provided below specify the steps to build [Rails](https://rubyonrails.org/) version 8.1.3.1 on Linux on IBM Z for following distributions:
-* RHEL (8.10, 9.4, 9.6, 9.7, 10.0, 10.1)
-* SLES 15 SP7, SLES 16
+The instructions provided below specify the steps to build [Rails](https://rubyonrails.org/) version 8.1.4 on Linux on IBM Z for following distributions:
+* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
 _**General Notes:**_   
@@ -24,13 +23,13 @@ _**General Notes:**_
        sudo yum install -y zlib-devel zlib make gcc wget which patch gcc-c++ npm sqlite-devel curl libyaml-devel
        ```
        
-   * RHEL (9.4, 9.6, 9.7, 10.0, 10.1)
+   * RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
        ```
        sudo yum install -y rpmdevtools
-       sudo yum install -y zlib-devel zlib make gcc wget which patch gcc-c++ npm sqlite-devel curl ruby ruby-devel libyaml-devel
+       sudo yum install -y zlib-devel zlib make gcc wget which patch gcc-c++ npm sqlite-devel curl libyaml-devel
        ```
 
-   * SLES 15 SP7, SLES 16
+   * SLES (15 SP7, 16)
        ```
        sudo zypper install -y wget gcc zlib-devel gawk make patch tar gzip shared-mime-info sqlite-devel gcc-c++ libxslt-devel npm22 curl
        ```
@@ -38,15 +37,12 @@ _**General Notes:**_
    * Ubuntu (22.04, 24.04)
        ```
        sudo apt-get update
-       sudo apt-get install -y wget ruby ruby-dev curl patch make gcc zlib1g-dev build-essential libsqlite3-dev npm tzdata pkg-config ruby-nokogiri git libyaml-dev
-
-       # only for Ubuntu 25.10
-       sudo apt-get install -y libxml2-dev libxslt1-dev
+       sudo apt-get install -y wget curl patch make gcc zlib1g-dev build-essential libsqlite3-dev npm tzdata pkg-config ruby-nokogiri git libyaml-dev
        ```
 
-#### 1.2. Build Ruby (For RHEL, SLES, Ubuntu 22.04)
+#### 1.2. Build Ruby
  ```
- wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Ruby/3.4.7/build_ruby.sh
+ wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Ruby/4.0.7/build_ruby.sh
  bash build_ruby.sh -y
  ```
 
@@ -57,14 +53,14 @@ _**General Notes:**_
        
 #### 1.4. Install Ruby on Rails via gem
 
-    gem install rails -v 8.1.3.1                 # For All except SLES 15.x
-    gem install rails -v 8.1.3.1 -- --use-system-libraries	#For SLES 15.x
+    gem install rails -v 8.1.4                 # For All except SLES 15.x
+    gem install rails -v 8.1.4 -- --use-system-libraries	#For SLES 15.x
 
 #### 1.5. Ruby on Rails is now installed. Verify version with command `rails -v`
 
    * (Output)
 
-       Rails 8.1.3.1
+       Rails 8.1.4
 
 ### 2. Verification (Optional)
 
@@ -90,16 +86,9 @@ _**General Notes:**_
 	mkdir myapp
 	cd myapp
 	echo "source 'https://rubygems.org'" > Gemfile
-	echo "gem 'rails', '8.1.3.1'" >> Gemfile
+	echo "gem 'rails', '8.1.4'" >> Gemfile
 	bundle install
 	bundle exec rails new . --force --skip-bundle
-
-    # only for Ubuntu 25.10
-    gem install nokogiri -v 1.19.0 --platform=ruby --no-document || true
-    bundle config set path 'vendor/bundle'
-    bundle config set force_ruby_platform true
-	bundle config set build.nokogiri --use-system-libraries
-
 	bundle install
 	bin/rails server &
     ```
