@@ -3,7 +3,7 @@
 
 The instructions provided below specify the steps to build [Apache Spark](https://spark.apache.org/) version 4.0.1 in Standalone Mode on Linux on IBM Z for the following distributions:
 
-* RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+* RHEL (8.10, 9.6, 10.0)
 * SLES (15 SP7, 16.0)
 * Ubuntu (22.04, 24.04)
 
@@ -45,7 +45,7 @@ export SOURCE_ROOT=/<source_root>/
   sudo yum install -y wget tar git libtool autoconf make curl python3 procps-ng
   ```
   
-* RHEL (9.6, 9.7, 10.0, 10.1)
+* RHEL (9.6, 10.0)
 
   ```bash
   sudo yum groupinstall -y 'Development Tools'
@@ -80,7 +80,7 @@ export SOURCE_ROOT=/<source_root>/
     * Download and install Eclipse Adoptium Temurin Runtime (Java 17 or 21) from [here](https://adoptium.net/temurin/releases/).
 
   * With OpenJDK 17
-    * RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+    * RHEL (8.10, 9.6, 10.0)
     ```bash
     sudo yum install -y java-17-openjdk java-17-openjdk-devel
     ```
@@ -94,7 +94,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
 
   * With OpenJDK 21
-    * RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+    * RHEL (8.10, 9.6, 10.0)
     ```bash
     sudo yum install -y java-21-openjdk java-21-openjdk-devel
     ```
@@ -230,10 +230,6 @@ git clone -b v4.0.1 --depth 1 https://github.com/apache/spark.git
   stty sane || true
   ```
 
-_**Note:** Hive does not currently support big-endian systems so its test suites are skipped._
-
-_**Note:** Some test cases have been observed to fail intermittently. They should pass on rerun._
-
 To run an individual scala test:
 
   ```bash
@@ -248,9 +244,15 @@ To run an individual java test:
   build/mvn -pl :spark-streaming_2.13 -Dtest="org.apache.spark.streaming.JavaMapWithStateSuite#testBasicFunction" -DwildcardSuites=none test
   ```
 
-_**Note:** Some tests have been disabled because they load native-endian files that were generated on a little-endian system._
+_**Notes:**_
 
-_**Note:** Some tests may fail with distro provided OpenJDK JVMs due to system wide `cyrpto-policy` settings on RHEL and SLES._
+_1) Some test cases have been observed to fail intermittently. They should pass on rerun._
+
+_2) Hive does not currently support big-endian systems so its test suites are skipped._
+
+_2) Some tests have been disabled because they load native-endian files that were generated on a little-endian system._
+
+_3) Some tests may fail with distro provided OpenJDK JVMs due to system wide `cyrpto-policy` settings on RHEL and SLES._
 
 If a test fails with an exception like:
 
@@ -262,7 +264,7 @@ set the `crypto-policy` to `LEGACY` with the command `update-crypto-policy --set
 
 If test `SPARK-47788: Ensure hash function for streaming stateful ops is compatibilityacross Spark versions` fails, then generate the golden file and re-run the test as shown [here](https://github.com/apache/spark/blob/v4.0.1/sql/core/src/test/scala/org/apache/spark/sql/streaming/StreamingQueryHashPartitionVerifySuite.scala#L34C1-L46C4) 
 
-## 5. Start Apache Spark Shell
+## 5. Start Apache Spark Shell (Optional)
 
 ```bash
 cd "${SOURCE_ROOT}/spark"
