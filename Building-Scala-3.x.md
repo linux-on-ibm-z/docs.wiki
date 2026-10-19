@@ -6,9 +6,9 @@ Below versions of Scala are available in respective distributions at the time of
 *   SLES 15 SP7 has `2.10.7`
 *   Ubuntu (22.04, 24.04) have `2.11.12-5`
 
-The instructions provided below specify the steps to build [Scala](https://www.scala-lang.org/) version 3.9.0 on Linux on IBM Z Systems for following distributions:
+The instructions provided below specify the steps to build [Scala](https://www.scala-lang.org/) version 3.10.0 on Linux on IBM Z Systems for following distributions:
 
-*   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+*   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
 
@@ -24,7 +24,7 @@ _**General Notes:**_
 ```
 export SOURCE_ROOT=/<source_root>/
 ```
-*   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+*   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
         sudo yum install -y tar wget curl diffutils gcc make
  	
@@ -47,7 +47,7 @@ export SOURCE_ROOT=/<source_root>/
 	* Download and install Eclipse Adoptium Temurin Runtime (Java 17 or 21 or 25) from [here](https://adoptium.net/temurin/releases/?variant=openjdk17&jvmVariant=hotspot&os=linux&arch=s390x&package=jdk).
 
 * With OpenJDK 17
-  * RHEL (8.10, 9.6, 9.7, 9.8)
+  * RHEL (8.10, 9.6, 9.8)
     ```bash
     sudo yum install -y java-17-openjdk-devel 
     ```
@@ -61,7 +61,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
 
 * With OpenJDK 21
-  * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-21-openjdk-devel
     ```
@@ -75,7 +75,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
 
 * With OpenJDK 25
-  * RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-25-openjdk-devel
     ```
@@ -88,7 +88,7 @@ export SOURCE_ROOT=/<source_root>/
     sudo apt-get install -y openjdk-25-jdk
     ```
 
-_**Note:** At the time of creation of these build instructions, Scala 3.9.0 was verified with_
+_**Note:** At the time of creation of these build instructions, Scala 3.10.0 was verified with_
                _`OpenJDK 17.0.20.1+1, 21.0.12.1+1, 25.0.4.1+1`
                _`IBM Semeru Runtime Open Edition 17.0.20.10, 21.0.12.10, 25.0.4.10`_
                _`Eclipse Adoptium Temurin-17.0.20.1+1, 21.0.12.1+1, 25.0.4.1+1`_
@@ -105,9 +105,9 @@ export PATH=$JAVA_HOME/bin:$PATH
 
 ```shell
 cd $SOURCE_ROOT
-wget https://github.com/scala/scala3/releases/download/3.9.0/scala3-3.9.0.tar.gz
-tar -xvf scala3-3.9.0.tar.gz
-export PATH=$SOURCE_ROOT/scala3-3.9.0/bin:$PATH
+wget https://github.com/scala/scala3/releases/download/3.10.0/scala3-3.10.0.tar.gz
+tar -xvf scala3-3.10.0.tar.gz
+export PATH=$SOURCE_ROOT/scala3-3.10.0/bin:$PATH
 ```  
 
 Check Scala version by using the following commands
@@ -118,8 +118,8 @@ scalac -version
 ```
 ```
 Scala code runner version 1.16.0 (Scala CLI)
-Scala version (default): 3.9.0 -- Copyright 2002-2026, LAMP/EPFL
-Scala compiler version 3.9.0 -- Copyright 2002-2026, LAMP/EPFL
+Scala version (default): 3.10.0 -- Copyright 2002-2026, LAMP/EPFL
+Scala compiler version 3.10.0 -- Copyright 2002-2026, LAMP/EPFL
 ```
 
 **Note:** For additional information on Getting Started with Scala, visit [here](https://docs.scala-lang.org/scala3/getting-started.html)
