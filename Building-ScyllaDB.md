@@ -2,8 +2,8 @@
 
 The instructions provided below specify the steps to build [ScyllaDB](http://www.scylladb.com) version 6.1.1 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.8, 8.10, 9.2, 9.4, 9.5)
-- Ubuntu (20.04, 22.04, 24.04)
+- RHEL (8.10, 9.6, 9.8)
+- Ubuntu (22.04, 24.04)
 
 Ensure that the kernel you are using is the latest available.
 
@@ -44,7 +44,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 
 ### 2.1. Install Packages
 
-- RHEL
+- RHEL (8.10, 9.6, 9.8)
 
   ```bash
     sudo dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm # For RHEL8
@@ -62,24 +62,6 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     jsoncpp-devel protobuf protobuf-devel rapidjson-devel stow yaml-cpp yaml-cpp-devel langpacks-en \
     glibc-all-langpacks libdeflate libdeflate-devel file abseil-cpp-devel rapidxml-devel doxygen net-tools \
     python3.12 python3.12-devel python3.12-pip gcc-toolset-12 gcc-toolset-12-libatomic-devel iproute
-  ```
-
-- Ubuntu 20.04
-  ```bash
-    sudo apt-get update >/dev/null
-    sudo apt-get install -y software-properties-common
-    sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-    sudo apt-get update >/dev/null
-    sudo apt-get install -y openjdk-8-jdk libaio-dev systemtap-sdt-dev lksctp-tools xfsprogs \
-      libyaml-dev openssl libevent-dev libmpfr-dev libmpcdec-dev libssl-dev libsystemd-dev \
-      libsctp-dev libsnappy-dev libpciaccess-dev libxml2-dev xfslibs-dev libgnutls28-dev \
-      libiconv-hook-dev liblzma-dev libbz2-dev libxslt-dev libc-ares-dev libprotobuf-dev \
-      protobuf-compiler libtool perl ant libffi-dev rapidjson-dev automake \
-      make git maven ninja-build unzip bzip2 wget curl xz-utils texinfo diffutils liblua5.3-dev \
-      libnuma-dev libunistring-dev pigz ragel stow patch locales \
-      libudev-dev libdeflate-dev zlib1g-dev doxygen librapidxml-dev \
-      libzstd-dev libxxhash-dev \
-      liblz4-dev libhwloc-dev libyaml-cpp-dev antlr3 net-tools
   ```
 
 - Ubuntu (22.04, 24.04)
@@ -101,35 +83,18 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
   ```
 
 ### 2.2. Install GCC
-- Ubuntu 20.04
+- RHEL 8.x/9.x
   ```bash
-    #Install and build GCC 12.3.0 from source
-    cd "$SOURCE_ROOT"
-    sudo apt install -y gcc g++
-    URL=https://ftp.gnu.org/gnu/gcc/gcc-12.3.0/gcc-12.3.0.tar.gz
-    curl -sSL $URL | tar xzf - || error "GCC 12.3.0"
-    cd gcc-12.3.0
-    ./contrib/download_prerequisites
-    mkdir objdir
-    cd objdir
-
-    ../configure --enable-languages=c,c++ --prefix=${PREFIX} \
-      --enable-shared --enable-threads=posix \
-      --disable-multilib --disable-libmpx \
-      --with-system-zlib --with-long-double-128 --with-arch=zEC12 \
-      --disable-libphobos --disable-werror \
-      --build=s390x-linux-gnu --host=s390x-linux-gnu --target=s390x-linux-gnu
-
-    make -j$(nproc) bootstrap
-    sudo make install
-
-    sudo update-alternatives --install /usr/bin/cc cc ${PREFIX}/bin/gcc 40
-    sudo sed -i "1s,^,${PREFIX}/lib64\n," /etc/ld.so.conf.d/s390x-linux-gnu.conf
-    sudo ldconfig
-
-    sudo ln -s ${PREFIX}/lib/gcc/s390x-linux-gnu/12.3.0 /usr/lib/gcc/s390x-linux-gnu/12.3.0
+    sudo alternatives --install /usr/bin/ld ld /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd 100
+    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd ${PREFIX}/bin
+    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.so ${PREFIX}/lib/libatomic.so
+    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.a ${PREFIX}/lib/libatomic.a
+    sudo alternatives --install ${PREFIX}/bin/cc cc /opt/rh/gcc-toolset-12/root/usr/bin/gcc 30
+    sudo alternatives --install ${PREFIX}/bin/gcc gcc /opt/rh/gcc-toolset-12/root/usr/bin/gcc 30
+    sudo alternatives --install ${PREFIX}/bin/g++ g++ /opt/rh/gcc-toolset-12/root/usr/bin/g++ 30
+    export EXTRA_CFLAGS="--gcc-install-dir=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12 "
+    export EXTRA_LDFLAGS="-B${PREFIX}/bin "
   ```
-  
 - Ubuntu 22.04
   ```bash
     sudo apt-get install -y gcc-12 g++-12
@@ -147,19 +112,6 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-12 12
     sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-12 12
     export EXTRA_CFLAGS="--gcc-install-dir=/usr/bin/../lib/gcc/s390x-linux-gnu/12 "
-  ```
-
-- RHEL 8.x/9.x
-  ```bash
-    sudo alternatives --install /usr/bin/ld ld /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd 100
-    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd ${PREFIX}/bin
-    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.so ${PREFIX}/lib/libatomic.so
-    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.a ${PREFIX}/lib/libatomic.a
-    sudo alternatives --install ${PREFIX}/bin/cc cc /opt/rh/gcc-toolset-12/root/usr/bin/gcc 30
-    sudo alternatives --install ${PREFIX}/bin/gcc gcc /opt/rh/gcc-toolset-12/root/usr/bin/gcc 30
-    sudo alternatives --install ${PREFIX}/bin/g++ g++ /opt/rh/gcc-toolset-12/root/usr/bin/g++ 30
-    export EXTRA_CFLAGS="--gcc-install-dir=/opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12 "
-    export EXTRA_LDFLAGS="-B${PREFIX}/bin "
   ```
 
 ### 2.3. Install rust and rust packages
@@ -195,8 +147,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     export PATH="$HOME/.local/bin:$PATH"
   ```
   
-
-#### 2.4.2. Build Python 3.12.4 with modules (Ubuntu 20.04 and 22.04)
+#### 2.4.2. Build Python 3.12.4 with modules (Ubuntu 22.04)
 
 ```bash
   cd "$SOURCE_ROOT"
@@ -307,63 +258,9 @@ Install XxHash package for RHEL 9
   sudo cp ${SOURCE_ROOT}/gmp-6.2.1/.libs/libgmp.a /builddir/build/BUILD/gnutls-3.8.3/bundled_gmp/.libs/
 ```
 
-#### 2.6.2. Ubuntu 20.04
+#### 2.6.2. Dependencies common to distributions
 
-- CMake
-
-```bash
-  cd "$SOURCE_ROOT"
-  URL=https://github.com/Kitware/CMake/releases/download/v3.27.9/cmake-3.27.9.tar.gz
-  curl -sSL $URL | tar xzf - || error "cmake 3.27.9"
-  cd cmake-3.27.9
-  CC=/usr/bin/gcc CXX=/usr/bin/g++ ./bootstrap --parallel=$(nproc)
-  make -j$(nproc)
-  sudo make install
-  cmake --version
-```
-
-- Valgrind
-
-```bash
-  cd "$SOURCE_ROOT"
-  URL=https://sourceware.org/pub/valgrind/valgrind-3.19.0.tar.bz2
-  curl -sSL $URL | tar -xj || error "Valgrind 3.19.0"
-  cd valgrind-3.19.0
-  ./configure
-  make -j$(nproc)
-  sudo make install
-```
-
-- Cryptopp
-
-```bash
-  cd "$SOURCE_ROOT"
-  mkdir cryptopp
-  cd cryptopp
-  curl -ksSLO https://github.com/weidai11/cryptopp/archive/refs/tags/CRYPTOPP_8_2_0.zip
-  unzip CRYPTOPP_8_2_0.zip
-  cd cryptopp-CRYPTOPP_8_2_0
-  CXXFLAGS="-std=c++11 -g -O2" make
-  sudo make install
-```
-
-- JsonCpp
-
-```bash
-  cd "$SOURCE_ROOT"
-  URL=https://github.com/open-source-parsers/jsoncpp/archive/1.9.5.tar.gz
-  curl -sSL $URL | tar xzf - || error "jsoncpp 1.9.5"
-  cd jsoncpp-1.9.5
-  mkdir -p build/release
-  cd build/release
-  cmake ../..
-  make -j$(nproc)
-  sudo make install
-```
-
-#### 2.6.3. Dependencies common to distributions
-
-- Wabt (Ubuntu 20.04 and RHEL)
+- Wabt (RHEL)
 
 ```bash
   cd "$SOURCE_ROOT"
@@ -449,8 +346,12 @@ Install XxHash package for RHEL 9
 - Minio
 
 ```bash
-  sudo wget https://dl.minio.io/server/minio/release/linux-s390x/minio -P ${PREFIX}/bin
-  sudo wget https://dl.min.io/client/mc/release/linux-s390x/mc -P ${PREFIX}/bin
+  cd "$SOURCE_ROOT"
+  mkdir -p bin
+  cd bin
+  wget https://github.com/linuxonzapps/minio/releases/download/v2025-09-07T16-13-09Z/minio-2025-09-07T16-13-09Z-linux-s390x.tar.gz
+  tar -xvf minio-2025-09-07T16-13-09Z-linux-s390x.tar.gz
+  sudo cp $SOURCE_ROOT/bin/* ${PREFIX}/bin/
   sudo chmod +x ${PREFIX}/bin/mc ${PREFIX}/bin/minio
 ```
 
