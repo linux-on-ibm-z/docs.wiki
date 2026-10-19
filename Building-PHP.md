@@ -3,17 +3,16 @@
 Below versions of PHP are available in respective distributions at the time of creation of these build instructions:
 
 - RHEL 8.10 has `7.2.24`
-- RHEL (9.6, 9.7) have `8.0.30`
-- RHEL 9.8 has `8.0.31`
-- RHEL (10.0, 10.1, 10.2) have `8.3.31`
-- SLES 15 SP7 has `8.3.32`
-- SLES 16 has `8.4.23`
+- RHEL (9.6, 9.8) have `8.0.30`
+- RHEL (10.0, 10.2) have `8.3.33`
+- SLES 15 SP7 has `8.3.33`
+- SLES 16 has `8.4.24`
 - Ubuntu 22.04 has `8.1.2`
 - Ubuntu 24.04 has `8.3.6`
 
-The instructions provided below specify the steps to build [PHP](https://www.php.net/) v8.5.10 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [PHP](https://www.php.net/) version 8.5.11 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+- RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 - SLES (15 SP7, 16)
 - Ubuntu (22.04, 24.04)
 
@@ -29,20 +28,20 @@ If you want to build PHP using manual steps, go to STEP 2.
 Use the following commands to build PHP using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/PHP). Please make sure you have wget installed.
 
 ```
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.10/build_php.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.11/build_php.sh
 
 # Build PHP
 bash build_php.sh   [Provide -t option for executing build with tests]
 ```
 
-If the build completes successfully, PHP is installed. Proceed to Step 6 to verify installation. In case of error, check `logs` for more details or go to Step 2 to follow manual build steps.
+If the build completes successfully, PHP is installed. Proceed to Step 5 to verify installation. In case of error, check `logs` for more details or go to Step 2 to follow manual build steps.
 
 ## 2. Install prerequisites
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
 PACKAGE_NAME="PHP"
-PACKAGE_VERSION="8.5.10"
+PACKAGE_VERSION="8.5.11"
 PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
 ```
 
@@ -51,40 +50,37 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
 - RHEL 8.10
 
   ```bash
-  sudo yum install -y autoconf curl libtool openssl-devel libcurl libcurl-devel libxml2 libxml2-devel readline readline-devel libzip-devel libzip nginx openssl pkgconf zlib-devel sqlite-libs sqlite-devel oniguruma oniguruma-devel libpq-devel git tar make binutils gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ bzip2 wget glibc-langpack-en
+  sudo yum install -y autoconf curl libtool libcurl libcurl-devel libxml2 libxml2-devel readline readline-devel libzip-devel libzip nginx pkgconf zlib-devel sqlite-libs sqlite-devel oniguruma oniguruma-devel libpq-devel git tar make binutils gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ bzip2 wget glibc-langpack-en perl-IPC-Cmd perl-Test-Simple perl-bignum perl-Math-BigInt diffutils perl-Pod-Html perl-Time-Piece
   ```
 
-- RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+- RHEL (9.6, 9.8, 10.0, 10.2)
 
   ```bash
   sudo yum install -y autoconf libtool openssl-devel libcurl-devel libxml2 libxml2-devel readline readline-devel libzip-devel libzip nginx openssl pkgconf zlib-devel sqlite-libs sqlite-devel oniguruma oniguruma-devel libpq-devel git tar make binutils bzip2 gcc gcc-c++ wget glibc-gconv-extra glibc-locale-source
   ```
 
-- RHEL (10.0, 10.1, 10.2)
+- RHEL (10.0, 10.2)
 
   ```bash
-  sudo yum swap libcurl-minimal libcurl
-  ```
-
-- SLES (15 SP7, 16)
-
-  ```bash
-  sudo zypper install -y autoconf curl libtool libxml2-devel readline-devel libcurl4 libcurl-devel openssl libzip-devel pkg-config oniguruma-devel git tar sqlite3-devel zlib-devel gcc13 gcc-c++ libzip5 postgresql17 nginx postgresql17-server-devel bzip2 make gzip gawk gmp-devel mpfr-devel mpc-devel wget
-  export CC=/usr/bin/gcc-13
-  export CXX=/usr/bin/g++
-  
+  sudo yum swap -y libcurl-minimal libcurl
   ```
 
 - SLES 15 SP7
 
   ```bash
-  sudo zypper install -y libreadline7
-  ```
+  sudo zypper install -y autoconf curl libtool libxml2-devel readline-devel libcurl4 libcurl-devel openssl libzip-devel pkg-config oniguruma-devel git tar sqlite3-devel zlib-devel gcc13 gcc-c++ libzip5 postgresql17 nginx postgresql17-server-devel bzip2 make gzip gawk gmp-devel mpfr-devel mpc-devel wget findutils libreadline7
+  export CC=/usr/bin/gcc-13
+  export CXX=/usr/bin/g++
   
+  ```
+
 - SLES 16
 
   ```bash
-  sudo zypper install -y glibc-gconv-modules-extra
+  sudo zypper install -y autoconf curl libtool libxml2-devel readline-devel libcurl4 libcurl-devel openssl libzip-devel pkg-config oniguruma-devel git tar sqlite3-devel zlib-devel gcc13 gcc-c++ libzip5 postgresql17 nginx postgresql17-server-devel bzip2 make gzip gawk gmp-devel mpfr-devel mpc-devel wget findutils glibc-gconv-modules-extra
+  export CC=/usr/bin/gcc-13
+  export CXX=/usr/bin/g++
+  
   ```
 
 - Ubuntu (22.04, 24.04)
@@ -94,6 +90,38 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
   sudo apt-get install -y locales language-pack-de autoconf build-essential curl libtool libssl-dev libcurl4-openssl-dev libxml2-dev libreadline8 libreadline-dev libzip-dev nginx openssl pkg-config zlib1g-dev libsqlite3-dev libonig-dev libpq-dev gcc g++ git tar gcc make bzip2 wget
   ```
 
+- Install OpenSSL 3.5.9 (Only for RHEL 8.10)
+
+  ```bash
+   DEPS_PREFIX=/opt/php-deps
+   VERSION_OSSL=3.5.9
+   cd $SOURCE_ROOT
+   wget https://github.com/openssl/openssl/releases/download/openssl-$VERSION_OSSL/openssl-$VERSION_OSSL.tar.gz
+   tar -xzf openssl-$VERSION_OSSL.tar.gz
+   cd openssl-$VERSION_OSSL
+   ./config --prefix=$DEPS_PREFIX --openssldir=$DEPS_PREFIX/ssl --libdir=lib -Wl,-rpath,$DEPS_PREFIX/lib
+   make -j$(nproc)
+   sudo make install
+   sudo ln -sf /etc/pki/tls/certs/ca-bundle.crt $DEPS_PREFIX/ssl/cert.pem
+   $DEPS_PREFIX/bin/openssl version
+  ```
+
+- Install SQLite 3.54.0 (Only for RHEL 8.10)
+
+  ```bash
+   DEPS_PREFIX=/opt/php-deps
+   VERSION_SQLITE=3540000
+   cd $SOURCE_ROOT
+   wget -q https://www.sqlite.org/2026/sqlite-autoconf-$VERSION_SQLITE.tar.gz
+   tar -xzf sqlite-autoconf-$VERSION_SQLITE.tar.gz
+   cd sqlite-autoconf-$VERSION_SQLITE
+   ./configure --prefix=$DEPS_PREFIX --disable-static
+   make -j$(nproc)
+   sudo make install
+   $DEPS_PREFIX/bin/sqlite3 --version
+   export PKG_CONFIG_PATH=$DEPS_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+   export LDFLAGS="-Wl,-rpath,$DEPS_PREFIX/lib${LDFLAGS:+ $LDFLAGS}"
+  ```
 ### 2.2. Set up GCC 
 
   - RHEL 8.10:
@@ -106,6 +134,8 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
 - Only on SLES:
 
   ```bash
+  export LANG=en_US.UTF-8
+  export LC_ALL=en_US.UTF-8
   export PREFIX=/usr/local
   export PATH=$PREFIX/bin${PATH:+:$PATH}
   [ -f /usr/bin/pg_config ] || sudo ln -s /usr/lib/postgresql17/bin/pg_config /usr/bin/pg_config
@@ -149,19 +179,33 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
   make -j$(nproc)
   ```
 
-## 4. Run test cases (Optional)
+## 4. Install PHP
+
+```bash
+cd "$SOURCE_ROOT/php-$PACKAGE_VERSION"
+sudo make install
+sudo cp php.ini-development $PREFIX/lib/
+```
+
+## 5. Verify installation (Optional)
+
+```bash
+/usr/local/bin/php -v
+```
+
+## 6. Run test cases (Optional)
 
 - Run tests (on all distros):
     ```bash
     cd "$SOURCE_ROOT/php-$PACKAGE_VERSION"
-    export TEST_PHP_ARGS="-d memory_limit=2G -j$(nproc)"
+    export TEST_PHP_ARGS="-j$(nproc)"
     make TEST_PHP_ARGS="$TEST_PHP_ARGS" test
     ```
 
 - _Following Test Case will fail on both s390x and intel:_
 
 
-  - RHEL (8.x, 9.x, 10.x), SLES (15 SP7, 16):
+  - RHEL (9.x, 10.x), SLES (15 SP7, 16):
     ```
     ext/openssl/tests/ecc_custom_params.phpt
     ```
@@ -171,6 +215,10 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
   - For the OpenSSL and Phar test modules, RHEL systems require the following crypto policy setting before executing the tests:
     ```
     sudo update-crypto-policies --set LEGACY
+    ```
+  - On SLES 16, ensure `/etc/services` exists before running standard network function tests
+    ```
+    [ -f /etc/services ] || sudo ln -s /usr/etc/services /etc/services
     ```
 
   - _For the execution of `ext/pdo_mysql`,`ext/mysqli` and `ext/pdo_pgsql` test case modules, Mysql and Postgresql server needs to be up and running. Also should have a test database and needed environment variables set._
@@ -182,21 +230,9 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
     ```
     make test TESTS=tests/output/stream_isatty_err.phpt
     ```
-## 5. Install PHP
 
-```bash
-cd "$SOURCE_ROOT/php-$PACKAGE_VERSION"
-sudo make install
-sudo cp php.ini-development $PREFIX/lib/
-```
 
-## 6. Verify installation (Optional)
-
-```bash
-/usr/local/bin/php -v
-```
-
-### References:
+## References:
 
 - [PHP Website](https://www.php.net/)
 - [PHP Wiki](https://wiki.php.net)
