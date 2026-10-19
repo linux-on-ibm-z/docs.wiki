@@ -4,9 +4,9 @@ Below versions of CXX MongoDB Driver are available in respective distributions a
 
 * Ubuntu (22.04, 24.04) have `1.1.3`
 
-The instructions provided below specify the steps to build [CXX MongoDB Driver](https://www.mongodb.com/docs/languages/cpp/) version 4.6.0 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [CXX MongoDB Driver](https://www.mongodb.com/docs/languages/cpp/) version 4.6.1 on Linux on IBM Z for following distributions:
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
@@ -23,7 +23,7 @@ _**General Notes:**_
   export SOURCE_ROOT=/<source_root>/
   ```   
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
   ```shell
   sudo yum install -y cyrus-sasl-devel gcc-c++ make openssl-devel pkgconfig snappy-devel git tar wget curl diffutils cmake python3 libarchive libzstd-devel
   ```
@@ -53,7 +53,7 @@ _**General Notes:**_
 ### 1.2. Build and Install MongoDB C Driver
   ```shell
   cd $SOURCE_ROOT
-  git clone -b 2.5.2 https://github.com/mongodb/mongo-c-driver.git
+  git clone -b 2.5.6 https://github.com/mongodb/mongo-c-driver.git
   cd mongo-c-driver
   mkdir cmake-build
   cd cmake-build
@@ -65,7 +65,7 @@ _**General Notes:**_
 ### 1.3. Build and Install MongoDB CXX Driver
   ```shell
   cd $SOURCE_ROOT
-  git clone -b r4.6.0 https://github.com/mongodb/mongo-cxx-driver.git
+  git clone -b r4.6.1 https://github.com/mongodb/mongo-cxx-driver.git
   cd mongo-cxx-driver
   cd build
   cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local ..
