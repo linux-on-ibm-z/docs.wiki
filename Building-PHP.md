@@ -4,13 +4,13 @@ Below versions of PHP are available in respective distributions at the time of c
 
 - RHEL 8.10 has `7.2.24`
 - RHEL (9.6, 9.8) have `8.0.30`
-- RHEL (10.0, 10.2) have `8.3.33`
-- SLES 15 SP7 has `8.3.33`
-- SLES 16 has `8.4.24`
+- RHEL (10.0, 10.2) have `8.3.36`
+- SLES 15 SP7 has `8.3.36`
+- SLES 16 has `8.4.26`
 - Ubuntu 22.04 has `8.1.2`
 - Ubuntu 24.04 has `8.3.6`
 
-The instructions provided below specify the steps to build [PHP](https://www.php.net/) version 8.5.11 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [PHP](https://www.php.net/) version 8.5.12 on Linux on IBM Z for the following distributions:
 
 - RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 - SLES (15 SP7, 16)
@@ -28,7 +28,7 @@ If you want to build PHP using manual steps, go to STEP 2.
 Use the following commands to build PHP using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/PHP). Please make sure you have wget installed.
 
 ```
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.11/build_php.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.12/build_php.sh
 
 # Build PHP
 bash build_php.sh   [Provide -t option for executing build with tests]
@@ -41,7 +41,7 @@ If the build completes successfully, PHP is installed. Proceed to Step 5 to veri
 ```bash
 export SOURCE_ROOT=/<source_root>/
 PACKAGE_NAME="PHP"
-PACKAGE_VERSION="8.5.11"
+PACKAGE_VERSION="8.5.12"
 PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
 ```
 
@@ -71,7 +71,6 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
   sudo zypper install -y autoconf curl libtool libxml2-devel readline-devel libcurl4 libcurl-devel openssl libzip-devel pkg-config oniguruma-devel git tar sqlite3-devel zlib-devel gcc13 gcc-c++ libzip5 postgresql17 nginx postgresql17-server-devel bzip2 make gzip gawk gmp-devel mpfr-devel mpc-devel wget findutils libreadline7
   export CC=/usr/bin/gcc-13
   export CXX=/usr/bin/g++
-  
   ```
 
 - SLES 16
@@ -80,7 +79,6 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
   sudo zypper install -y autoconf curl libtool libxml2-devel readline-devel libcurl4 libcurl-devel openssl libzip-devel pkg-config oniguruma-devel git tar sqlite3-devel zlib-devel gcc13 gcc-c++ libzip5 postgresql17 nginx postgresql17-server-devel bzip2 make gzip gawk gmp-devel mpfr-devel mpc-devel wget findutils glibc-gconv-modules-extra
   export CC=/usr/bin/gcc-13
   export CXX=/usr/bin/g++
-  
   ```
 
 - Ubuntu (22.04, 24.04)
@@ -122,7 +120,7 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
    export PKG_CONFIG_PATH=$DEPS_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
    export LDFLAGS="-Wl,-rpath,$DEPS_PREFIX/lib${LDFLAGS:+ $LDFLAGS}"
   ```
-### 2.2. Set up GCC 
+### 2.2. Set up GCC
 
   - RHEL 8.10:
     ```bash
@@ -152,6 +150,12 @@ PHP_URL="https://www.php.net/distributions/php-$PACKAGE_VERSION.tar.gz"
   ```bash
   export PREFIX=/usr/local
   export PATH=$PREFIX/bin${PATH:+:$PATH}
+  ```
+
+- Only on RHEL 8.10:
+
+  ```bash
+  export ac_cv_have_decl_UFFDIO_WRITEPROTECT_MODE_WP=no
   ```
 
 ## 3. Build PHP
@@ -197,6 +201,7 @@ sudo cp php.ini-development $PREFIX/lib/
 
 - Run tests (on all distros):
     ```bash
+    export DFLTCC=0
     cd "$SOURCE_ROOT/php-$PACKAGE_VERSION"
     export TEST_PHP_ARGS="-j$(nproc)"
     make TEST_PHP_ARGS="$TEST_PHP_ARGS" test
@@ -208,6 +213,10 @@ sudo cp php.ini-development $PREFIX/lib/
   - RHEL (9.x, 10.x), SLES (15 SP7, 16):
     ```
     ext/openssl/tests/ecc_custom_params.phpt
+    ```
+  - RHEL 8.10:
+    ```
+    ext/sockets/tests/socket_sendto_zerocopy.phpt
     ```
 
   _**Note:**_
