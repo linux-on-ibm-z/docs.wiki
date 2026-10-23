@@ -136,6 +136,7 @@ cd salt
 curl -sSL $PATCH_URL/salt.patch |  git apply -
 sed -i '/^lxml==/c\lxml==5.2.1' requirements/static/ci/py3.10/linux.lock
 find requirements/static -name '*.lock' -exec sed -i 's/^protobuf==.*/protobuf==5.29.5/' {} +
+find requirements/static -name '*.lock' -exec sed -i 's/^pyzmq==27.1.0/pyzmq==27.2.0/' {} +
 echo 'protobuf>=5.29,<6' >> requirements/base.txt
 pip3 install -e .
 ```
