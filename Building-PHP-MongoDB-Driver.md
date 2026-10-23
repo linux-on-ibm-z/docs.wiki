@@ -25,20 +25,20 @@ export SOURCE_ROOT=/<source_root>/
 
   ```bash
   sudo yum install -y cyrus-sasl-devel gcc make openssl-devel pkgconfig compat-openssl10 wget diffutils
-  ```  
+  ```
 
 * RHEL (9.6, 9.8)
 
   ```bash
   sudo yum install -y cyrus-sasl-devel gcc make openssl-devel pkgconfig wget diffutils
-  ```  
+  ```
 
 * RHEL (10.0, 10.2)
 
   ```bash
   sudo yum install -y cyrus-sasl-devel gcc make openssl-devel pkgconfig wget diffutils php php-devel php-pear
-  ```  
-      
+  ```
+
 * SLES (15 SP7, 16)
   ```bash
   sudo zypper install -y cyrus-sasl-devel gcc libopenssl-devel make php8 php8-devel php8-pecl pkg-config which gawk
@@ -53,13 +53,13 @@ export SOURCE_ROOT=/<source_root>/
 ### 1.2. Build and Install PHP (Only for RHEL 8.x, 9.x)
 ```
 cd $SOURCE_ROOT
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.9/build_php.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.12/build_php.sh
 bash build_php.sh -y
 wget https://pear.php.net/go-pear.phar
 php go-pear.phar
 export PATH=/usr/local/lib:$SOURCE_ROOT/pear/bin:$PATH
-``` 
-	
+```
+
 ### 1.3. Install MongoDB PHP driver
   ```bash
   sudo pecl install mongodb-2.5.3
