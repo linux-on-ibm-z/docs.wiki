@@ -14,7 +14,7 @@ export SOURCE_ROOT=/<source_root>/
 export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-examples/master/Neo4j"
 ```
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
    ```
    sudo yum install -y git wget tar
    ```
@@ -42,7 +42,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
 ## 2. Install Java
 
 * With OpenJDK 17
-  * RHEL (8.10, 9.6, 9.7, 9.8)
+  * RHEL (8.10, 9.6, 9.8)
     ```bash
     sudo yum install -y java-17-openjdk-devel
     ```
@@ -56,7 +56,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
     ```
 
 * With OpenJDK 21
-  * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-21-openjdk-devel
     ```
