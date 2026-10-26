@@ -4,11 +4,11 @@ _**General Notes:**_
 
 * _When following the steps below please use a standard permission user unless otherwise specified._
 
-* _Latest installers for Ubuntu and RHEL are available [here](https://www.jenkins.io/doc/book/installing/linux/). Also .deb and .rpm available through [release page](https://github.com/jenkinsci/jenkins/releases/tag/jenkins-2.568.3)._
+* _Latest installers for Ubuntu and RHEL are available [here](https://www.jenkins.io/doc/book/installing/linux/). Also .deb and .rpm available through [release page](https://github.com/jenkinsci/jenkins/releases/tag/jenkins-2.580.1)._
 
-_**Note:** Jenkins version 2.568.3 was verified at the time of creation of these instructions_
+_**Note:** Jenkins version 2.580.1 was verified at the time of creation of these instructions_
 
-Download binary(.war) for Jenkins latest version from [here](https://jenkins.io/download/).
+Download binary(.war) for Jenkins latest version from [here](https://www.jenkins.io/download/).
 
 ### 1. Install Dependencies
 
@@ -17,12 +17,12 @@ Download binary(.war) for Jenkins latest version from [here](https://jenkins.io/
   sudo yum install -y tar wget curl lsof which fontconfig
   ```
 
-* RHEL (9.6, 9.7, 9.8)
+* RHEL (9.6, 9.8)
   ```shell
-  sudo yum install -y --allowerasing tar wget curl lsof which fontconfig
+  sudo yum install -y tar wget curl lsof which fontconfig
   ```
 
-* RHEL (10.0, 10.1, 10.2)
+* RHEL (10.0, 10.2)
   ```shell
   sudo yum install -y tar wget curl lsof which fontconfig
   ```
@@ -48,30 +48,35 @@ Download binary(.war) for Jenkins latest version from [here](https://jenkins.io/
 
 
 * With OpenJDK 21
-  * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-21-openjdk
     ```
+    
+  * SLES (15 SP7, 16)
+    ```bash
+    sudo zypper install -y java-21-openjdk
+    ```
+
   * Ubuntu (22.04, 24.04)
     ```bash
     sudo apt-get install -y openjdk-21-jre
     ```
-  * SLES (15 SP7, 16)
-    ```bash
-    sudo zypper install -y java-21-openjdk
     
 * With OpenJDK 25
-  * RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-25-openjdk
     ```
-  * Ubuntu (22.04, 24.04)
-    ```bash
-    sudo apt-get install -y openjdk-25-jre
-    ```
+    
   * SLES (15 SP7, 16)
     ```bash
     sudo zypper install -y java-25-openjdk
+    ```
+    
+  * Ubuntu (22.04, 24.04)
+    ```bash
+    sudo apt-get install -y openjdk-25-jre
     ```
 _**Note:** Versions (v21.0.10_1 and v25.0.2_1) of IBM Semeru Runtime and (v21.0.10_7 and v25.0.2-10) of Adoptium Temurin Runtime were used at the time of creation of these instructions_
 
