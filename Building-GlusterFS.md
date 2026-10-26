@@ -2,14 +2,14 @@
 
 Following versions of GlusterFS are available in respective distributions at the time of creation of these build instructions:
 
-* RHEL (8.10, 9.6, 9.7) have `6.0`
+* RHEL (8.10, 9.6) have `6.0`
 * SLES 15 SP7 has `11.2`
 * Ubuntu 22.04 has `10.1`
 * Ubuntu 24.04 has `11.1`
 
 The instructions provided below specify the steps to build or install [GlusterFS](https://www.gluster.org) 11.2 on Linux on IBM Z for following distributions:
 
-* RHEL (8.10, 9.6, 9.7)
+* RHEL (8.10, 9.6)
 * Ubuntu (22.04, 24.04)
 
 _**Note**: For Ubuntu (22.04, 24.04), please refer to this [link](https://docs.gluster.org/en/latest/Install-Guide/Install/) to install GlusterFS 11.1 from the community GlusterFS PPA (`ppa:gluster/glusterfs-11`)._
@@ -62,7 +62,7 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
   yum install -y curl autoconf automake bison dos2unix flex fuse-devel glib2-devel libacl-devel libaio-devel libattr-devel libcurl-devel libibverbs-devel librdmacm-devel libtirpc-devel libuuid-devel libtool libxml2-devel make openssl-devel pkgconfig xz-devel  python3-devel python3-netifaces  readline-devel rpm-build sqlite-devel systemtap-sdt-devel tar git lvm2-devel python3-paste-deploy python3-simplejson python3-sphinx python3-webob python3-pyxattr userspace-rcu-devel rpcgen liburing-devel gperf gperftools-devel
   ```
 
-* RHEL (9.6, 9.7)
+* RHEL 9.6
 
   ```bash
   yum install -y curl autoconf automake bison dos2unix flex fuse-devel glib2-devel libacl-devel libaio-devel libattr-devel libcurl-devel libibverbs-devel librdmacm-devel libtirpc-devel libuuid-devel libtool libxml2-devel make openssl-devel pkgconfig xz-devel  python3-devel python3-netifaces  readline-devel rpm-build sqlite-devel systemtap-sdt-devel tar git lvm2-devel python3-paste-deploy python3-simplejson python3-sphinx python3-webob python3-pyxattr userspace-rcu-devel rpcgen liburing-devel gperf gperftools-devel iproute
@@ -71,7 +71,7 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
 * Ubuntu (22.04, 24.04)
 
   ```bash
-  apt-get update && apt-get install -y gcc g++ git make automake autoconf libtool flex bison pkg-config libssl-dev libxml2-dev python3-dev libaio-dev libibverbs-dev librdmacm-dev libreadline-dev liblvm2-dev libglib2.0-dev liburcu-dev libcmocka-dev libsqlite3-dev libacl1-dev liburing-dev google-perftools libgoogle-perftools-dev libtirpc-dev
+  apt-get update && apt-get install -y curl gcc g++ git make automake autoconf libtool flex bison pkg-config libssl-dev libxml2-dev python3-dev libaio-dev libibverbs-dev librdmacm-dev libreadline-dev liblvm2-dev libglib2.0-dev liburcu-dev libcmocka-dev libsqlite3-dev libacl1-dev liburing-dev google-perftools libgoogle-perftools-dev libtirpc-dev
   ```
 
 ### 1.3. Build and install dependencies
@@ -99,16 +99,41 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
   make 
   make install
   ```
-_**Note**_ : _If `git clone` fails with SSL certificate issue, execute `git config --global http.sslVerify false` command and then do `git clone`._
 
 ## 2. Run the test cases (optional)
 
 ### 2.1. Install the testing dependencies
 
-* RHEL (8.10, 9.6, 9.7)
+* RHEL (8.10, 9.6)
   ```
-  yum install -y dbench perl-Test-Harness yajl net-tools psmisc nfs-utils xfsprogs attr procps-ng gdb python3
+  yum install -y dbench perl-Test-Harness yajl net-tools psmisc nfs-utils xfsprogs attr procps-ng gdb python3 iproute
   pip3 install prettytable
+  ```
+* Ubuntu (22.04, 24.04)
+  ```
+  apt install -y dbench yajl-tools net-tools psmisc libnfs-utils xfsprogs attr procps gdb iproute2 nfs-common python3 python3-pip python3-prettytable libxml2-utils bc zfsutils-linux acl xdg-utils uuid-runtime
+
+  # Workaround for missing pstack
+  mkdir -p /tmp/gluster-test-bin
+  cat > /tmp/gluster-test-bin/pstack <<'EOF'
+  #!/bin/sh
+  [ -z "$1" ] && echo "Usage: pstack <pid>" && exit 1
+  exec gdb -ex "thread apply all bt" -batch -p "$1" -ex detach
+  EOF
+
+  chmod +x /tmp/gluster-test-bin/pstack
+  
+  # Workaround for missing gstack
+  cat > /tmp/gluster-test-bin/gstack <<'EOF'
+  #!/bin/sh
+  [ -z "$1" ] && echo "Usage: gstack <pid>" && exit 1
+  exec gdb -ex "thread apply all bt" -batch -p "$1" -ex detach
+  EOF
+
+  chmod +x /tmp/gluster-test-bin/gstack
+
+  export PATH="/tmp/gluster-test-bin:$PATH"
+
   ```
 
 ### 2.2. Run tests
@@ -136,7 +161,7 @@ _**Note:**_
    * For RHEL 8.10
      * `./tests/basic/posix/shared-statfs.t`
         
-   * For RHEL 9.6 and RHEL 9.7
+   * For RHEL 9.6
      * `./tests/basic/afr/ta-read.t`
      * `./tests/bugs/distribute/bug-1099890.t`
      * `./tests/features/mandatory-lock-forced.t` 
