@@ -2,7 +2,7 @@
 
 The instructions provided below specify the steps to build [Beats](https://www.elastic.co/products/beats) version 9.5.5 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+- RHEL (8.10, 9.6, 9.8)
 - SLES 15 SP7
 - Ubuntu (22.04, 24.04)
 
@@ -34,7 +34,7 @@ export SOURCE_ROOT=/<source_root>/
 export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.5/patch"
 ```
 
-- RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+- RHEL (8.10, 9.6, 9.8)
 
   ```bash
   sudo yum install -y git curl make wget tar gcc gcc-c++ libpcap-devel openssl openssl-devel which acl zlib-devel patch systemd-devel libjpeg-devel python3-devel bzip2-devel gdbm-devel libdb-devel libffi-devel libuuid-devel ncurses-devel readline-devel sqlite-devel tk-devel xz xz-devel
