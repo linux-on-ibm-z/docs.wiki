@@ -3,18 +3,18 @@
 Below versions of NGINX are available in respective distributions at the time of creation of these build instructions:
 
 *    RHEL 8.10 has `1.14.1`
-*    RHEL (9.6, 9.7, 9.8) have `1.20.1`
-*    RHEL (10.0, 10.1, 10.2) have `1.26.3`
+*    RHEL (9.6, 9.8) have `1.20.1`
+*    RHEL (10.0, 10.2) have `1.26.3`
 *    SLES 15 SP7 has `1.21.5`
 *    SLES 16 has `1.27.2`
 *    Ubuntu 22.04 has `1.18.0`
 *    Ubuntu 24.04 has `1.24.0`
 
 
-The instructions provided below specify the steps to build [NGINX](http://nginx.org/) version 1.30.5 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [NGINX](http://nginx.org/) version 1.30.6 on Linux on IBM Z for the following distributions:
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
-* SLES (15 SP7, 16.0)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+* SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
 ### _**General Notes:**_
@@ -29,7 +29,7 @@ The instructions provided below specify the steps to build [NGINX](http://nginx.
    Use the following commands to build nginx using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/NGINX). Please make sure you have wget installed.
     
    ```
-   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.5/build_nginx.sh
+   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.6/build_nginx.sh
 
    # Build nginx
    bash build_nginx.sh  
@@ -41,15 +41,15 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.5/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.6/patch"
 ```
 
-* RHEL (8.10, 9.6, 9.7, 9.8)
+* RHEL (8.10, 9.6, 9.8)
   ```source-shell
   sudo yum install -y git pcre-devel wget tar xz gcc make zlib-devel diffutils
   ```
 
-* RHEL (10.0, 10.1, 10.2)
+* RHEL (10.0, 10.2)
   ```source-shell
   sudo yum install -y git patch curl pcre2-devel wget tar xz gcc make zlib-devel diffutils
   ```
@@ -65,13 +65,13 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
   sudo apt-get install -y git curl wget tar gcc make libpcre3-dev openssl libssl-dev zlib1g zlib1g-dev
   ```
 
-### 1.3. Download and unpack the NGINX 1.30.5 source package
+### 1.3. Download and unpack the NGINX 1.30.6 source package
 
 ```source-shell
 cd $SOURCE_ROOT
-wget http://nginx.org/download/nginx-1.30.5.tar.gz
-tar xvf nginx-1.30.5.tar.gz
-cd nginx-1.30.5
+wget http://nginx.org/download/nginx-1.30.6.tar.gz
+tar xvf nginx-1.30.6.tar.gz
+cd nginx-1.30.6
 ```
 
 ### 1.4. Build and Install NGINX
@@ -95,12 +95,12 @@ cd nginx-1.30.5
   sudo yum install -y libedit-devel gd-devel pcre2-devel perl perl-devel openssl-devel libxml2-devel libxslt-devel perl-Cache-Memcached perl-CryptX perl-GD perl-IO-Socket-SSL perl-Test-Harness perl-HTTP-Request-AsCGI perl-FCGI uwsgi uwsgi-plugin-python3
   ```
 
-* RHEL (9.6, 9.7, 9.8)
+* RHEL (9.6, 9.8)
   ```source-shell
   sudo yum install -y libedit-devel gd-devel pcre2-devel perl perl-devel openssl-devel libxml2-devel libxslt-devel perl-Cache-Memcached perl-CryptX perl-GD perl-IO-Socket-SSL perl-Test-Harness perl-HTTP-Request-AsCGI perl-FCGI uwsgi uwsgi-plugin-python3 ffmpeg-free
   ```
 
-* RHEL (10.0, 10.1, 10.2)
+* RHEL (10.0, 10.2)
   ```source-shell
   sudo yum install -y libedit-devel gd-devel perl perl-devel openssl-devel libxml2-devel libxslt-devel perl-Cache-Memcached perl-CryptX perl-GD perl-IO-Socket-SSL perl-Test-Harness perl-HTTP-Request-AsCGI perl-FCGI uwsgi uwsgi-plugin-python3 ffmpeg-free
   ```
@@ -132,7 +132,7 @@ cd nginx-1.30.5
 cd $SOURCE_ROOT
 git clone https://github.com/nginx/nginx-tests.git
 cd nginx-tests
-TEST_NGINX_BINARY=$SOURCE_ROOT/nginx-1.30.5/objs/nginx prove .
+TEST_NGINX_BINARY=$SOURCE_ROOT/nginx-1.30.6/objs/nginx prove .
 ```
 
 All tests should pass.
