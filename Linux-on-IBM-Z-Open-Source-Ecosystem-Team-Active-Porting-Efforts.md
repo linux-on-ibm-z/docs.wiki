@@ -4,7 +4,7 @@ Here are the current porting efforts undertaken by the Linux on IBM Z open sourc
 
 | Project | GitHub URL | Status | Notes |
 |---------|-----------|--------|--------|
-| [ClickHouse](https://clickhouse.com) | [clickhouse](https://github.com/clickhouse/clickhouse) | 🟡 In Progress | On track |
+| - | - | - | - |
 
 <br>
 
