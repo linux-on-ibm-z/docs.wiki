@@ -2,16 +2,16 @@
 
 Below versions of [Zabbix](https://www.zabbix.com/) server are available in respective distributions at the time of creation of these build instructions:
 
-*   RHEL 8.10 has `7.0.26`
-*   RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2) have `7.0.28`
+*   RHEL 8.10 has `7.0.31`
+*   RHEL (9.6, 9.8, 10.0, 10.2) have `7.0.31`
 *   SLES 15 SP7 has `6.0.33`
 *   SLES 16 has `6.0.36`
 *   Ubuntu 22.04 has `5.0.17`
 
 **Note:** Ubuntu 24.04 does not provide a `zabbix-server` package in its default repositories at the time of creation of these build instructions.
 
-The instructions provided below specify the steps to build Zabbix server version 7.0.31 on Linux on IBM Z for following distributions:
-*    RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build Zabbix server version 7.0.32 on Linux on IBM Z for following distributions:
+*    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *    SLES (15 SP7, 16)
 *    Ubuntu (22.04, 24.04)
 
@@ -25,10 +25,10 @@ The instructions provided below specify the steps to build Zabbix server version
 
 If you want to build Zabbix server using manual steps, go to STEP 2.
 
-Use the following commands to build Zabbix server using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/7.0.31). Please make sure you have `wget` installed.
+Use the following commands to build Zabbix server using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/7.0.32). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.31/build_zabbixserver.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.32/build_zabbixserver.sh
 
 # Build Zabbix server
 bash build_zabbixserver.sh
@@ -58,7 +58,7 @@ bash build_zabbixserver.sh
     sudo yum groupinstall -y 'Development Tools'
     ```
 
-* RHEL (9.6, 9.7, 9.8)
+* RHEL (9.6, 9.8)
 
     Install epel from [here](https://www.redhat.com/en/blog/install-epel-linux)
 
@@ -72,7 +72,7 @@ bash build_zabbixserver.sh
     sudo yum groupinstall -y 'Development Tools'
     ```
 
-* RHEL (10.0, 10.1, 10.2)
+* RHEL (10.0, 10.2)
 
     Install epel from [here](https://www.redhat.com/en/blog/install-epel-linux)
   
@@ -170,16 +170,18 @@ sudo make install
 
     ```bash
     cd $SOURCE_ROOT
-    git clone --branch 7.0.31 --depth 1 https://github.com/zabbix/zabbix.git zabbix-7.0.31
-    cd zabbix-7.0.31
+    git clone --branch 7.0.32 --depth 1 https://github.com/zabbix/zabbix.git zabbix-7.0.31
+    cd zabbix-7.0.32
     export CFLAGS="-std=gnu99"
+    # Required for RHEL 9.x and RHEL 10.x
+    export LDFLAGS="-L/usr/lib64/mysql"
     ./bootstrap.sh tests
     ```
 
  * Build and install Zabbix server
 
     ```bash
-    cd $SOURCE_ROOT/zabbix-7.0.31
+    cd $SOURCE_ROOT/zabbix-7.0.32
     ./configure --enable-server --enable-agent --enable-proxy --with-mysql --with-unixodbc --enable-ipv6 --with-net-snmp --with-libcurl --with-libxml2 --with-libpcre2
     make -j$(nproc)
     make dbschema -j$(nproc)
@@ -188,7 +190,7 @@ sudo make install
 
  * Run Tests (optional)
     ```bash
-    cd $SOURCE_ROOT/zabbix-7.0.31
+    cd $SOURCE_ROOT/zabbix-7.0.32
     TZ=Europe/Riga make tests
     ```
 

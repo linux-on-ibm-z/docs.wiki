@@ -2,16 +2,16 @@
 
 Below versions of [Zabbix](https://www.zabbix.com/) agent are available in respective distributions at the time of creation of these build instructions:
 
-*   RHEL 8.10 has `7.0.26`
-*   RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2) have `7.0.28`
+*   RHEL 8.10 has `7.0.31`
+*   RHEL (9.6, 9.8, 10.0, 10.2) have `7.0.31`
 *   SLES 15 SP7 has `6.0.33`
 *   SLES 16 has `6.0.36`
 *   Ubuntu 22.04 has `5.0.17`
 
 **Note:** Ubuntu 24.04 does not provide a `zabbix-agent` package in its default repositories at the time of creation of these build instructions.
 
-The instructions provided below specify the steps to build Zabbix agent version 7.0.31 on Linux on IBM Z for following distributions:
-*    RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build Zabbix agent version 7.0.32 on Linux on IBM Z for following distributions:
+*    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *    SLES (15 SP7, 16)
 *    Ubuntu (22.04, 24.04)
 
@@ -25,10 +25,10 @@ The instructions provided below specify the steps to build Zabbix agent version 
 
 If you want to build Zabbix agent using manual steps, go to STEP 2.
 
-Use the following commands to build Zabbix agent using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/7.0.31). Please make sure you have `wget` installed.
+Use the following commands to build Zabbix agent using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/7.0.32). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.31/build_zabbixagent.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.32/build_zabbixagent.sh
 
 # Build zabbix agent
 bash build_zabbixagent.sh
@@ -39,7 +39,7 @@ bash build_zabbixagent.sh
   ```bash
   export SOURCE_ROOT=/<source_root>/
   ```
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
   
   ```
   sudo yum install -y tar wget make gcc pcre2-devel
@@ -64,17 +64,15 @@ bash build_zabbixagent.sh
 
     ```
     cd $SOURCE_ROOT
-    wget https://cdn.zabbix.com/zabbix/sources/stable/7.0/zabbix-7.0.31.tar.gz
-    tar -xzf zabbix-7.0.31.tar.gz
+    wget https://cdn.zabbix.com/zabbix/sources/stable/7.0/zabbix-7.0.32.tar.gz
+    tar -xzf zabbix-7.0.32.tar.gz
     ```
 
  * Install Zabbix agent
 
     ```
-    cd $SOURCE_ROOT/zabbix-7.0.31
+    cd $SOURCE_ROOT/zabbix-7.0.32
     export CFLAGS="-std=gnu99"
-    # Required for RHEL 9.x and RHEL 10.x
-    export LDFLAGS="-L/usr/lib64/mysql"
     ./configure --enable-agent --with-libpcre2
     make -j$(nproc)
     sudo make install
