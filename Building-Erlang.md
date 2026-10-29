@@ -3,14 +3,14 @@
 Below versions of Erlang are available in respective distributions at the time of creation of these build instructions:
 
 *   RHEL 8.10 has `22.0.7`
-*   RHEL (9.6, 9.7, 9.8) have `26.2.5`
+*   RHEL (9.6, 9.8) have `26.2.5`
 *   SLES 15 SP7 has `23.3.4.19`
 *   SLES 16 has `27.1.3`
 *   Ubuntu 22.04 has `24.2.1`
 *   Ubuntu 24.04 has `25.3.2.8`
 
-The instructions provided below specify the steps to build [Erlang](https://www.erlang.org/) version 29.1.1 on Linux on IBM Z for following distributions:
-*   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build [Erlang](https://www.erlang.org/) version 29.1.2 on Linux on IBM Z for following distributions:
+*   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
 
@@ -25,7 +25,7 @@ If you want to build erlang using manual steps, go to STEP 1.2.
 Use the following commands to build erlang using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Erlang). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/29.1.1/build_erlang.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/29.1/build_erlang.sh
 
 # Build erlang
 bash build_erlang.sh   #[Provide -t option for executing build with tests and -j to specify java to be used from { IBM_Semeru_8, IBM_Semeru_11, Eclipse_Adoptium_Temurin_11, OpenJDK8, OpenJDK11, IBM_Semeru_17, IBM_Semeru_21, IBM_Semeru_25, Eclipse_Adoptium_Temurin_17, Eclipse_Adoptium_Temurin_21, Eclipse_Adoptium_Temurin_25, OpenJDK8, OpenJDK11, OpenJDK17, OpenJDK21, OpenJDK25 }]
@@ -38,7 +38,7 @@ If the build completes successfully, go to STEP 1.6. In case of error, check `lo
 export SOURCE_ROOT=/<source_root>/
 ```
 ### 2.1. Install Basic Dependencies
-*   RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+*   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
         sudo yum install -y autoconf flex gawk gcc gcc-c++ gzip libxml2-devel libxslt ncurses-devel openssl-devel make tar unixODBC-devel wget
 	
@@ -59,7 +59,7 @@ export SOURCE_ROOT=/<source_root>/
 	* Download and install Eclipse Adoptium Temurin Runtime (Java 11 or 17 or 21 or 25) from [here](https://adoptium.net/temurin/releases/?variant=openjdk11&jvmVariant=hotspot&os=linux&arch=s390x&package=jdk).
 	
 * With OpenJDK 8
-  * RHEL (8.10, 9.6, 9.7, 9.8)
+  * RHEL (8.10, 9.6, 9.8)
     ```bash
     sudo yum install -y java-1.8.0-openjdk-devel 
     ```
@@ -73,7 +73,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
 
 * With OpenJDK 11
-  * RHEL (8.10, 9.6, 9.7, 9.8)
+  * RHEL (8.10, 9.6, 9.8)
     ```bash
     sudo yum install -y java-11-openjdk-devel 
     ```
@@ -87,7 +87,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
     
 * With OpenJDK 17
-  * RHEL (8.10, 9.6, 9.7, 9.8)
+  * RHEL (8.10, 9.6, 9.8)
     ```bash
     sudo yum install -y java-17-openjdk-devel 
     ```
@@ -101,7 +101,7 @@ export SOURCE_ROOT=/<source_root>/
     ```    
     
 * With OpenJDK 21
-  * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-21-openjdk-devel
     ```
@@ -115,7 +115,7 @@ export SOURCE_ROOT=/<source_root>/
     ```    
 
 * With OpenJDK 25
-  * RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-25-openjdk-devel
     ```
@@ -141,11 +141,11 @@ export PATH=$JAVA_HOME/bin:$PATH
  
 ```
 cd $SOURCE_ROOT
-wget https://github.com/erlang/otp/releases/download/OTP-29.1.1/otp_src_29.1.1.tar.gz
-tar -xzf otp_src_29.1.1.tar.gz
-cd otp_src_29.1.1
+wget https://github.com/erlang/otp/releases/download/OTP-29.1.2/otp_src_29.1.2.tar.gz
+tar -xzf otp_src_29.1.2.tar.gz
+cd otp_src_29.1.2
 ./configure --prefix=/usr
-make
+make -j$(nproc)
 sudo make install
 ```
 
@@ -158,9 +158,9 @@ erl --version
 ```
 You should see a shell shown below:
 ```
-Erlang/OTP 29 [erts-16.3] [source] [64-bit] [smp:16:16] [ds:16:16:10] [async-threads:1]
+Erlang/OTP 29 [erts-17.1.1] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1]
 
-Eshell V16.3 (press Ctrl+G to abort, type help(). for help)
+Eshell V17.1.1 (press Ctrl+G to abort, type help(). for help)
 1>
 ```
 
@@ -169,8 +169,8 @@ Eshell V16.3 (press Ctrl+G to abort, type help(). for help)
 Run the smoke tests
 
 ```
-cd $SOURCE_ROOT/otp_src_29.1.1
-export ERL_TOP=`pwd`
+cd $SOURCE_ROOT/otp_src_29.1.2
+export ERL_TOP=$(pwd)
 make release_tests
 cd release/tests/test_server
 $ERL_TOP/bin/erl -s ts install -s ts smoke_test batch -s init stop
