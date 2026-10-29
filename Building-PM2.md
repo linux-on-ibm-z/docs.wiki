@@ -1,7 +1,7 @@
 # Building PM2
 
 The instructions provided below specify the steps to build [PM2](https://pm2.keymetrics.io/) latest version on Linux on IBM Z for following distributions:
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
@@ -9,12 +9,12 @@ _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-_**Note:** PM2(v7.0.4) was verified at the time of creation of these instructions_
+_**Note:** PM2(v7.1.1) was verified at the time of creation of these instructions_
 
 ### 1. Install PM2
 #### 1.1. Install dependencies
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 ```bash
   sudo yum install -y wget tar xz
 ```
@@ -35,9 +35,9 @@ _**Note:** PM2(v7.0.4) was verified at the time of creation of these instruction
 ```bash
   export SOURCE_ROOT=/<source_root>/
   cd $SOURCE_ROOT
-  wget https://nodejs.org/dist/v17.5.0/node-v17.5.0-linux-s390x.tar.xz
-  tar xf node-v17.5.0-linux-s390x.tar.xz
-  mv node-v17.5.0-linux-s390x nodejs
+  wget https://nodejs.org/dist/v18.20.4/node-v18.20.4-linux-s390x.tar.xz
+  tar xf node-v18.20.4-linux-s390x.tar.xz
+  mv node-v18.20.4-linux-s390x nodejs
   export PATH=$SOURCE_ROOT/nodejs/bin:$PATH
 ```
 
@@ -52,4 +52,3 @@ Please refer to [PM2 - Quick Start](https://pm2.keymetrics.io/docs/usage/quick-s
 
 ### References
 - <http://pm2.keymetrics.io/>
-
