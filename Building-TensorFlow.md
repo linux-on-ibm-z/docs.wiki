@@ -1,6 +1,6 @@
 # Building TensorFlow
 
-The instructions provided below specify the steps to build [TensorFlow](https://www.tensorflow.org/) version 2.20.0 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [TensorFlow](https://www.tensorflow.org/) version 2.21.0 on Linux on IBM Z for the following distributions:
 
 * Ubuntu (22.04, 24.04)
 
@@ -16,10 +16,10 @@ If you want to build TensorFlow using manual steps, go to STEP 2.
 Use the following commands to build TensorFlow using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Tensorflow). Please make sure you have `wget` installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Tensorflow/2.20.0/build_tensorflow.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Tensorflow/2.21.0/build_tensorflow.sh
 
 # Build Tensorflow
-bash build_tensorflow.sh [Provide -t option for executing build with tests, -p option for choosing the Python version from {3.9, 3.10, 3.11, 3.12, 3.13}, if not specified, the script will use the system python version]
+bash build_tensorflow.sh [Provide -t option for executing build with tests, -p option (mandatory) for choosing the Python version from {3.10, 3.11, 3.12, 3.13}]
 ```
 
 If the build completes successfully, go to STEP 4. In case of error, check `logs` for more details or go to STEP 2 to follow manual build steps.
@@ -29,11 +29,6 @@ If the build completes successfully, go to STEP 4. In case of error, check `logs
 ```shell
 export SOURCE_ROOT=/<source_root>/
 ```
-* Only when choosing Python version 3.9
-  ```shell   
-  PYTHON_V=3.9
-  PY_VERSION=3.9.7
-  ```
 * Only when choosing Python version 3.10
   ```shell
   PYTHON_V=3.10
@@ -42,24 +37,22 @@ export SOURCE_ROOT=/<source_root>/
 * Only when choosing Python version 3.11
   ```shell
   PYTHON_V=3.11
-  PY_VERSION=3.11.4
   ```
 * Only when choosing Python version 3.12
   ```shell
   PYTHON_V=3.12
-  PY_VERSION=3.12.0
   ```
 * Only when choosing Python version 3.13
   ```shell
   PYTHON_V=3.13
-  PY_VERSION=3.13.9
   ```
+
 ### 2.1.  Install Basic Dependencies
 
  ```shell
-  sudo apt-get update
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install python3-dev python3-pip python3-venv libjpeg-dev libhdf5-dev gfortran libopenblas-dev -y
-  export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=True
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install wget python3-dev python3-pip python3-venv libhdf5-dev gfortran libopenblas-dev -y
+export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=True
   ```
 
 ### 2.2.  Install Clang
@@ -69,11 +62,7 @@ cd $SOURCE_ROOT
 sudo apt-get install -y lsb-release software-properties-common gnupg
 wget https://apt.llvm.org/llvm.sh
 chmod +x llvm.sh
-sudo ./llvm.sh 21
-
-sudo ln -sf /usr/bin/clang-21 /usr/bin/clang
-sudo ln -sf /usr/bin/clang++-21 /usr/bin/clang++
-clang --version
+sudo ./llvm.sh 22
 ```
 
 ### 2.3.  Install Bazel
@@ -86,27 +75,24 @@ sudo cp $SOURCE_ROOT/bazel/output/bazel /usr/local/bin/bazel
 bazel --version
 ```
     
-### 2.4.  Install Python (Only for installing Python version 3.9 and 3.10 during build)
+### 2.4.  Install Python (Only for installing Python version 3.10 during build)
 
 ```shell
 cd $SOURCE_ROOT
 wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Python3/$PY_VERSION/build_python3.sh
 sed -i 's/apt-get install/DEBIAN_FRONTEND=noninteractive apt-get install/g' build_python3.sh
-sed -i 's/ubuntu-20.04/ubuntu-22.04/g' build_python3.sh    # For Ubuntu 22.04 with Python version 3.9
 sed -i 's/ubuntu-20.04/ubuntu-24.04/g' build_python3.sh    # For Ubuntu 24.04 only
 bash build_python3.sh -y
-sudo update-alternatives --install /usr/local/bin/python python /usr/local/bin/python3 40  
-sudo update-alternatives --install /usr/local/bin/pip3 pip3 /usr/local/bin/pip${PYTHON_V} 50
 python3 --version
 pip3 --version
 ```
 
-### 2.5.  Install Numpy wheel (Only for installing Python version 3.9 and 3.10 during build)
+### 2.5.  Install Numpy wheel (Only for installing Python version 3.10 during build)
 
 ```shell
 cd $SOURCE_ROOT
-pip3 wheel numpy==2.0.2 # For Python version 3.9
-pip3 wheel numpy==2.2.6 # For Python version 3.10
+python3 -m pip install -U --user pip
+python3 -m pip wheel numpy==2.2.6 # For Python version 3.10
 
 NUMPY_WHEEL_FILE=$(realpath "$(ls numpy-*.whl | head -n 1)")
 NUMPY_WHEEL_HASH=$(sha256sum "$NUMPY_WHEEL_FILE" | awk '{print $1}')
@@ -148,16 +134,16 @@ split -a 3 -b 100000 icu_conversion_data_big_endian.c.gz icu_conversion_data_big
 ### 3.1. Download source code
   ```shell
   cd $SOURCE_ROOT
-  git clone -b v2.20.0 --depth 1 https://github.com/tensorflow/tensorflow
+  git clone -b v2.21.0 --depth 1 https://github.com/tensorflow/tensorflow
   cd tensorflow
   ```
 
 ### 3.2. Apply patches
   ```shell
-  curl -o tf_v2.20.0.patch https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Tensorflow/2.20.0/patch/tf_v2.20.0.patch
-  patch -p1 < tf_v2.20.0.patch
-  rm -f tf_v2.20.0.patch
-  # Only while using Python version 3.9 or 3.10
+  curl -o tf_v2.21.0.patch https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Tensorflow/2.21.0/patch/tf_v2.21.0.patch
+  patch -p1 < tf_v2.21.0.patch
+  rm -f tf_v2.21.0.patch
+  # Only while using Python version 3.10
   sed -i \
     -e "s|NUMPY_WHEEL_FILE|$NUMPY_WHEEL_FILE|g" \
     -e "s|NUMPY_WHEEL_HASH|$NUMPY_WHEEL_HASH|g" \
@@ -171,12 +157,12 @@ split -a 3 -b 100000 icu_conversion_data_big_endian.c.gz icu_conversion_data_big
 
 ### 3.4. Configure
   ```shell
-  yes "" | ./configure || true
+  yes "" | CLANG_COMPILER_PATH=/usr/bin/clang-22 ./configure
   ```
 
 ### 3.5. Build TensorFlow wheel
   ```shell
-   bazel build //tensorflow/tools/pip_package:wheel --repo_env=USE_PYWRAP_RULES=1 --repo_env=WHEEL_NAME=tensorflow_cpu --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V --repo_env=ML_WHEEL_TYPE=release
+  bazel build //tensorflow/tools/pip_package:wheel --repo_env=WHEEL_NAME=tensorflow --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V --config=release_linux_base
   ```
 
 _**Notes:**_
@@ -186,9 +172,7 @@ _**Notes:**_
 
 ## 4.  Install TensorFlow wheel
 
-* If a Python version was explicitly provided during the build (using --repo_env=HERMETIC_PYTHON_VERSION or using -p option), the SAME Python version must be used to install the generated wheel. If the system Python version differs from the explicitly specified version, install the required Python version as described in Step 2.4 before proceeding.
-
-* If no Python version was explicitly specified during the build, it uses the system Python by default. In this case, the same system Python version must be used to install the generated wheel.
+* The Python version provided during the build (using --repo_env=HERMETIC_PYTHON_VERSION or using -p option), the SAME Python version must be used to install the generated wheel. If the system Python version differs from the explicitly specified version, install the required Python version as described in Step 2.4 before proceeding.
 
 ### 4.1. Python environment
   ```shell
@@ -200,7 +184,7 @@ _**Notes:**_
 ### 4.2. Installing Tensorflow wheel
   ```shell
   cd $SOURCE_ROOT/tensorflow
-  GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=True pip3 install bazel-bin/tensorflow/tools/pip_package/wheel_house/tensorflow_cpu-2.20.0*-cp*-cp*-linux_s390x.whl
+  GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=True pip3 install bazel-bin/tensorflow/tools/pip_package/wheel_house/tensorflow-2.21.0*-cp*-cp*-linux_s390x.whl
   ```
 
 ## 5. Verify TensorFlow (Optional)
@@ -208,7 +192,7 @@ Run TensorFlow from command Line and check the installed version
 ```shell
 $ cd $SOURCE_ROOT
 $ python -c "import tensorflow as tf; print(tf.__version__)"
-2.20.0
+2.21.0
 
 $ python
 >>> import tensorflow as tf
@@ -225,31 +209,33 @@ b'Hello, TensorFlow!'
 * Run complete testsuite
   ```shell
   cd $SOURCE_ROOT/tensorflow
-  bazel test --repo_env=USE_PYWRAP_RULES=1 --repo_env=WHEEL_NAME=tensorflow_cpu --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V --build_tests_only --keep_going --test_output=errors --verbose_failures=true --test_tag_filters=-no_oss,-oss_excluded,-oss_serial,-gpu,-tpu,-benchmark-test,-v1only,-no_oss_py313 --build_tag_filters=-no_oss,-oss_excluded,-oss_serial,-gpu,-tpu,-benchmark-test,-v1only,-no_oss_py313 --test_lang_filters=cc,py -k --test_timeout 300,450,1200,3600 -- //tensorflow/... -//tensorflow/compiler/tf2tensorrt/... -//tensorflow/core/tpu/... -//tensorflow/lite/... -//tensorflow/tools/toolchains/...
+  bazel test  --repo_env=WHEEL_NAME=tensorflow  --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V  --config=release_linux_base --config=linux_cpu_wheel_test --config=linux_cpu_pycpp_test
   ```
 
 * Run individual test
   ```shell
-  bazel test --repo_env=USE_PYWRAP_RULES=1 --repo_env=WHEEL_NAME=tensorflow_cpu --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V //tensorflow/<module_name>:<testcase_name>
+  bazel test --repo_env=WHEEL_NAME=tensorflow --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V --config=release_linux_base //tensorflow/<module_name>:<testcase_name>
   ```
 
   For example,
   ```shell
-  bazel test --repo_env=USE_PYWRAP_RULES=1 --repo_env=WHEEL_NAME=tensorflow_cpu --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V //tensorflow/core/kernels:shape_ops_test
+  bazel test --repo_env=USE_PYWRAP_RULES=1 --repo_env=WHEEL_NAME=tensorflow --repo_env=HERMETIC_PYTHON_VERSION=$PYTHON_V //tensorflow/core/kernels:shape_ops_test
   ```
 
 _**Note:**_
+* If the build fails while fetching LLVM with an error like `Checksum was 00b1077e… but wanted 3f986184…`, disable the LLVM checksum check before building:
+  ```bash
+  sed -i 's/LLVM_SHA256 = ".*"/LLVM_SHA256 = ""/' third_party/xla/third_party/llvm/workspace.bzl
+  ```
 
-* _Below test cases will fail as it uses test data generated in LE format._ 
+* _Below test cases fail during test execution on s390x; the fix is in progress._ 
   ```
-  //tensorflow/cc/saved_model:fingerprinting_chunked_test 
-  //tensorflow/cc/saved_model:fingerprinting_utils_test 
-  //tensorflow/tools/proto_splitter:merge_test   
-  //tensorflow/tools/proto_splitter/cc:util_test
+  //tensorflow/compiler/mlir/lite/tests/flatbuffer2mlir:dense_constants.mlir.test
+  //tensorflow/compiler/mlir/lite/tests/flatbuffer2mlir:dense_constants_offset.mlir.test
   ```
-      
+
 ## 7. Model Training Verification (Optional)
-Follow the instructions provided [here](https://www.tensorflow.org/tutorials/quickstart/beginner) to verify TensorFlow v2.20.0.
+Follow the instructions provided [here](https://www.tensorflow.org/tutorials/quickstart/beginner) to verify TensorFlow v2.21.0.
 
 ## References:
 - https://www.tensorflow.org/ 
