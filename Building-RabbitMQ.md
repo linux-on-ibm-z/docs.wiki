@@ -8,8 +8,8 @@ Below versions of RabbitMQ is available in respective distributions at the time 
 * Ubuntu 24.04 has `3.12.1-1`
 
 
-The instructions provided below specify the steps to build [RabbitMQ](https://rabbitmq.com/) version 4.3.6 on Linux on IBM Z for the following distributions:
-*	RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build [RabbitMQ](https://rabbitmq.com/) version 4.4.0 on Linux on IBM Z for the following distributions:
+*	RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *	SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
 
@@ -26,7 +26,7 @@ If you want to build RabbitMQ using manual steps, go to STEP 1.2.
 Use the following commands to build RabbitMQ using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/RabbitMQ). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/RabbitMQ/4.3.6/build_rabbitmq.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/RabbitMQ/4.4.0/build_rabbitmq.sh
 
 # Build RabbitMQ
 bash build_rabbitmq.sh
@@ -45,11 +45,11 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
   sudo yum install -y sed glibc-common gcc gcc-c++ gzip findutils zip unzip libxslt xmlto patch subversion ca-certificates xz xz-devel git wget tar make curl java-1.8.0-openjdk java-1.8.0-openjdk-devel perl openssl-devel ncurses-devel ncurses unixODBC unixODBC-devel glibc-locale-source glibc-langpack-en python3 rsync hostname diffutils p7zip p7zip-plugins
   sudo alternatives --set python /usr/bin/python3
   ```
-* RHEL (9.6, 9.7, 9.8)
+* RHEL (9.6, 9.8)
   ```
   sudo yum install -y sed glibc-common gcc gcc-c++ gzip findutils zip unzip libxslt xmlto patch subversion ca-certificates xz xz-devel git wget tar make curl java-1.8.0-openjdk java-1.8.0-openjdk-devel perl openssl-devel ncurses-devel ncurses unixODBC unixODBC-devel glibc-locale-source glibc-langpack-en python3 rsync hostname diffutils p7zip p7zip-plugins
   ```
-* RHEL (10.0, 10.1, 10.2)
+* RHEL (10.0, 10.2)
   ```
   sudo yum install -y sed glibc-common gcc gcc-c++ gzip findutils zip unzip libxslt xmlto patch subversion ca-certificates xz xz-devel git wget tar make curl java-21-openjdk java-21-openjdk-devel perl openssl-devel ncurses-devel ncurses unixODBC unixODBC-devel glibc-locale-source glibc-langpack-en python3 rsync hostname diffutils p7zip p7zip-plugins
   ```
@@ -79,8 +79,8 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/refs/heads/master/Erlang/27.3/build_erlang.sh
   
   # Build and install Erlang
-  bash build_erlang.sh
-  bash build_erlang.sh -j OpenJDK21            #for RHEL (10.0, 10.1, 10.2)
+  bash build_erlang.sh -y
+  bash build_erlang.sh -j OpenJDK21 -y           #for RHEL (10.0, 10.2)
   ```
 
 ### 1.3. Set environment variables
@@ -105,7 +105,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 ### 1.5. Download the source and build RabbitMQ Server
   ```bash
   cd $SOURCE_ROOT
-  git clone -b v4.3.6 https://github.com/rabbitmq/rabbitmq-server.git
+  git clone -b v4.4.0 https://github.com/rabbitmq/rabbitmq-server.git
   cd rabbitmq-server
   make
   sudo env PATH=$PATH make install   # For RHEL and SLES
