@@ -1,8 +1,8 @@
 # Building Kong
 
-The instructions provided below specify the steps to build [Kong](https://developer.konghq.com/gateway/install/) version 3.9.3 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Kong](https://developer.konghq.com/gateway/install/) version 3.9.4 on Linux on IBM Z for following distributions:
 
-*    RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+*    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *    Ubuntu (22.04, 24.04)
 
 _**General Notes:**_
@@ -20,7 +20,7 @@ _**Note:**_ _Use a [Personal Access Token](https://docs.github.com/en/authentica
 ```bash
 export GITHUB_TOKEN=<token>
 
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kong/3.9.3/build_kong.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kong/3.9.4/build_kong.sh
 
 # Build Kong
 bash build_kong.sh [Provide -t option for executing build with tests]
@@ -31,13 +31,13 @@ If the build completes successfully, go to STEP 6. In case of error, check logs 
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kong/3.9.3/patch
+export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kong/3.9.4/patch
 
 export GITHUB_TOKEN=<token> 
 ```
 
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
   ```
   sudo yum install -y automake gcc gcc-c++ git libyaml-devel cmake make patch perl perl-IPC-Cmd protobuf-devel unzip java-21-openjdk-devel valgrind valgrind-devel zlib-devel zip
   ```
@@ -78,7 +78,7 @@ sudo cp $SOURCE_ROOT/bazel/output/bazel /usr/local/bin/bazel
 #install rust
 cd $SOURCE_ROOT
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh /dev/stdin -y
-export PATH="$HOME/.cargo/bin:$PATH"
+source $HOME/.cargo/env
 
 #build rust_rules
 cd $SOURCE_ROOT
@@ -103,16 +103,12 @@ cd $SOURCE_ROOT/gh_repo
 tee BUILD.bazel <<EOF
 filegroup(
     name = "gh",
-    srcs = ["../gh_repo/gh"],
+    srcs = ["bin/gh"],
     visibility = ["//visibility:public"],
 )
 EOF
 tee WORKSPACE <<EOF
-filegroup(
-    name = "gh",
-    srcs = ["../gh_repo/gh"],
-    visibility = ["//visibility:public"],
-)
+workspace(name = "gh_linux_s390x")
 EOF
 
 ```
@@ -122,7 +118,9 @@ EOF
 ### 4.1. Build Kong from source
 ```bash
 cd $SOURCE_ROOT
-git clone -b 3.9.3 https://github.com/Kong/kong.git
+export GITHUB_TOKEN="<GITHUB_TOKEN>"
+export GH_TOKEN="$GITHUB_TOKEN"
+git clone -b 3.9.4 https://github.com/Kong/kong.git
 cd kong
 curl -sSL ${PATCH_URL}/kong.diff | git apply - || echo "Error: patch failed."
 
@@ -163,8 +161,8 @@ docker build -t kong/grpcbin:latest .
 ### 5.3. Run tests 
 ```bash
 cd $SOURCE_ROOT
-sudo apt install -y libssl-dev #only for ubuntu
-sudo yum install -y openssl-devel #only for RHEL
+sudo apt install -y libssl-dev #For ubuntu
+sudo yum install -y openssl-devel #For RHEL
 
 git clone -b v0.4.4 https://github.com/Kong/h2client.git
 cd h2client
@@ -193,3 +191,4 @@ kong start
 - https://github.com/Kong/kong/blob/master/DEVELOPER.md
 - https://developer.konghq.com/how-to/configure-datastore/
 - https://developer.konghq.com/gateway/get-started/
+- https://github.com/Kong/kong/blob/3.9.4/DEVELOPER.md
