@@ -1,9 +1,9 @@
 # Building Falco
 
-The instructions provided below specify the steps to build [Falco](https://falco.org/) version 0.45.0 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Falco](https://falco.org/) version 0.45.1 on Linux on IBM Z for following distributions:
 
-*    RHEL (8.10, 9.6, 9.8, 10.1, 10.2)
-*    SLES 15 SP7
+*    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+*    SLES (15 SP7, 16)
 *    Ubuntu (22.04, 24.04)
 
 Falco supports two kernel drivers starting with 0.34.x releases on s390x: Kernel module and Modern eBPF probe. Please check [driver - kernel version support matrix](https://github.com/falcosecurity/libs#drivers-officially-supported-architectures) for detailed information.
@@ -19,7 +19,7 @@ If you want to build Falco using manual steps, go to step 2.
 Use the following commands to build Falco using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Falco). Please make sure you have wget installed.
 
 ```
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.0/build_falco.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.1/build_falco.sh
 
 # Run bash build_falco.sh -h to see all available options
 bash build_falco.sh
@@ -29,7 +29,7 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
 ## 2. Install dependencies
   ```
   export SOURCE_ROOT=/<source_root>/
-  PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.0/patch"
+  PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.1/patch"
   ```
 
 ### 2.1.  Install Basic Dependencies
@@ -48,7 +48,7 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
     sudo alternatives --install /usr/bin/clang clang /usr/bin/clang-19 100 --slave /usr/bin/clang++ clang++ /usr/bin/clang++-19
     ```
 
-  * RHEL (10.1, 10.2)
+  * RHEL (10.0, 10.2)
     ```bash
     sudo yum install -y openssl-devel libstdc++-static libstdc++-devel c-ares-devel gcc gcc-c++ git make cmake autoconf automake pkg-config patch perl-IPC-Cmd perl-bignum perl-core perl-FindBin libtool elfutils-libelf-devel diffutils which createrepo libarchive wget curl rpm-build kmod kernel-devel-$(uname -r) bpftool
     sudo yum install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
@@ -61,8 +61,18 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
     SLES_KERNEL_VERSION=$(uname -r | sed 's/-default//')
     SLES_KERNEL_PKG_VERSION=$(sudo zypper se -s 'kernel-default-devel' | grep ${SLES_KERNEL_VERSION} | head -n 1 | cut -d "|" -f 4 - | tr -d '[:space:]')
     sudo zypper install -y gcc gcc-c++ gcc14 gcc14-c++ git-core cmake patch which automake autoconf libtool libelf-devel gawk tar curl vim wget pkg-config glibc-devel-static "kernel-default-devel=${SLES_KERNEL_PKG_VERSION}" kmod clang17 llvm17 bpftool
-    ```
+    sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 50
+    sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 50
+    export CC=$(which gcc)
+    export CXX=$(which g++)
+	```
 
+  * SLES 16
+    ```bash
+    SLES_KERNEL_VERSION=$(uname -r | sed 's/-default//')
+    SLES_KERNEL_PKG_VERSION=$(sudo zypper se -s 'kernel-default-devel' | grep ${SLES_KERNEL_VERSION} | head -n 1 | cut -d "|" -f 4 - | tr -d '[:space:]')
+    sudo zypper install -y gcc gcc-c++ git-core cmake patch which automake autoconf libtool libelf-devel gawk tar curl vim wget pkg-config glibc-devel-static "kernel-default-devel=${SLES_KERNEL_PKG_VERSION}" kmod clang17 llvm17 bpftool
+    ```
   * Ubuntu 22.04
 
     ```bash
@@ -121,10 +131,10 @@ sudo make install
 ### 2.5. Build container plugin
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b plugins/container/v0.7.4 https://github.com/falcosecurity/plugins.git
+git clone --depth 1 -b plugins/container/v0.7.5 https://github.com/falcosecurity/plugins.git
 cd plugins/plugins/container
 make libcontainer.so
-tar zcf $SOURCE_ROOT/container-0.7.4-linux-s390x.tar.gz libcontainer.so
+tar zcf $SOURCE_ROOT/container-0.7.5-linux-s390x.tar.gz libcontainer.so
 ```
 
 ## 3. Build and Install
@@ -132,7 +142,7 @@ tar zcf $SOURCE_ROOT/container-0.7.4-linux-s390x.tar.gz libcontainer.so
 ### 3.1. Download source
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b 0.45.0 https://github.com/falcosecurity/falco.git
+git clone --depth 1 -b 0.45.1 https://github.com/falcosecurity/falco.git
 cd falco
 ```
 
@@ -141,9 +151,7 @@ cd falco
 * To include container plugin built for s390x
   ```bash
   wget -O $SOURCE_ROOT/falco/cmake/modules/falcosecurity-libs-repo/libs_container_plugin_cmake.patch $PATCH_URL/libs_container_plugin_cmake.patch
-
   sed -i "s#SOURCE_ROOT_PATH#$SOURCE_ROOT#g" $SOURCE_ROOT/falco/cmake/modules/falcosecurity-libs-repo/libs_container_plugin_cmake.patch
-
   curl -sSL $PATCH_URL/falco.patch | git apply -
   ```
 
@@ -162,7 +170,6 @@ cd falco
 * Setup unit tests
   ```bash
   CMAKE_TEST_FLAG+=" -DBUILD_FALCO_UNIT_TESTS=ON "   # Only when unit tests are expected to be run after building Falco
-
   CMAKE_TEST_FLAG=""  # Only when unit tests are not needed
   ```
 
@@ -171,7 +178,7 @@ cd falco
   CMAKE_FLAGS="-DFALCO_ETC_DIR=/etc/falco -DUSE_BUNDLED_DEPS=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_DRIVER=ON ${CMAKE_TEST_FLAG}"
   ```
 
-* Setup common CMake flags (For SLES 15 SP7)
+* Setup common CMake flags (For SLES)
   ```bash
   CMAKE_FLAGS="-DFALCO_ETC_DIR=/etc/falco -DUSE_BUNDLED_DEPS=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_DRIVER=OFF ${CMAKE_TEST_FLAG}"
   ```
@@ -196,6 +203,15 @@ cd falco
   make driver \
       CC=/usr/bin/gcc-7 \
       CXX=/usr/bin/g++-7 \
+      KERNELDIR=/lib/modules/$(uname -r)/build
+  ```
+
+* Build kernel driver separately on SLES 16
+  ```bash
+  cd $SOURCE_ROOT/falco/build/
+  make driver \
+      CC=/usr/bin/gcc-13 \
+      CXX=/usr/bin/g++-13 \
       KERNELDIR=/lib/modules/$(uname -r)/build
   ```
 
