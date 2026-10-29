@@ -1,6 +1,6 @@
 # Building Bazel
 
-Following instructions specify the steps to build [Bazel](http://bazel.io/) version 9.2.0 on Linux on IBM Z:
+Following instructions specify the steps to build [Bazel](http://bazel.io/) version 9.3.1 on Linux on IBM Z:
 
 * Ubuntu (22.04, 24.04)
 
@@ -17,7 +17,7 @@ Following instructions specify the steps to build [Bazel](http://bazel.io/) vers
    Use the following commands to build Bazel using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Bazel). Please make sure you have wget installed.
 
 ```shell
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Bazel/9.2.0/build_bazel.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Bazel/9.3.1/build_bazel.sh
 
 # Build Bazel
 bash build_bazel.sh   [Provide -t option for executing build with tests]
@@ -29,7 +29,7 @@ In case of any errors, check `logs` for more details or go to STEP 1.2 to follow
 * Set environment variable `SOURCE_ROOT`:
 ```shell
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Bazel/9.2.0/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Bazel/9.3.1/patch"
 sudo apt-get update
 source "/etc/os-release"
 DISTRO="$ID-$VERSION_ID"
@@ -91,15 +91,15 @@ java -version
 cd $SOURCE_ROOT
 git clone -b netty-4.1.119.Final https://github.com/netty/netty.git
 cd netty
-mvn clean install -DskipTests
+mvn clean install -DskipTests -Dmaven.test.skip=true
 ```
 
-* Download Bazel 9.2.0 distribution archive:
+* Download Bazel 9.3.1 distribution archive:
 ```shell
 cd $SOURCE_ROOT
-wget https://github.com/bazelbuild/bazel/releases/download/9.2.0/bazel-9.2.0-dist.zip
+wget https://github.com/bazelbuild/bazel/releases/download/9.3.1/bazel-9.3.1-dist.zip
 mkdir -p dist/bazel && cd dist/bazel
-unzip -q ../../bazel-9.2.0-dist.zip
+unzip -q ../../bazel-9.3.1-dist.zip
 chmod -R +w .
 curl -sSL "${PATCH_URL}/protobuf.patch" | git apply --ignore-whitespace -
 ```
@@ -110,10 +110,10 @@ cd ${SOURCE_ROOT}/dist/bazel
 bash ./compile.sh
 ```
 
-* Checkout the Bazel 9.2.0 source code and apply the patch:
+* Checkout the Bazel 9.3.1 source code and apply the patch:
 ```shell
 cd $SOURCE_ROOT
-git clone --depth 1 -b 9.2.0 https://github.com/bazelbuild/bazel.git
+git clone --depth 1 -b 9.3.1 https://github.com/bazelbuild/bazel.git
 cd bazel
 curl -sSLO $PATCH_URL/bazel.patch
 patch -p1 < bazel.patch
@@ -145,16 +145,16 @@ cp $SOURCE_ROOT/netty-tcnative/openssl-classes/target/netty-tcnative-classes-2.0
 * Build Bazel:
 ```shell
 cd $SOURCE_ROOT/bazel
-${SOURCE_ROOT}/dist/bazel/output/bazel build //src:bazel --compilation_mode=opt --stamp --embed_label=9.2.0
-mkdir output
+${SOURCE_ROOT}/dist/bazel/output/bazel build //src:bazel --compilation_mode=opt --stamp --embed_label=9.3.1
+mkdir -p output
 cp bazel-bin/src/bazel output/bazel
 ```
 
 * Bazel version:
 ```shell
-cd $SOURCE_ROOT/bazel
-./output/bazel --version
-bazel 9.2.0
+export PATH=$SOURCE_ROOT/bazel/output:$PATH
+bazel --version
+bazel 9.3.1
 ```
 
 ## 2. Execute Test Suite (Optional)
@@ -165,6 +165,9 @@ bazel 9.2.0
 sudo localedef -i en_US -f ISO-8859-1 en_US.ISO-8859-1 
 
 cd $SOURCE_ROOT/bazel
+
+# The patches change repositories.bzl, so refresh MODULE.bazel.lock; otherwise --lockfile_mode=error skips ~300 targets at analysis
+./output/bazel mod deps --lockfile_mode=update "${DOWNLOADER_FLAGS[@]}"
 ./output/bazel test --compilation_mode=opt --lockfile_mode=error --build_tests_only --flaky_test_attempts=3 --test_timeout=3600 -- //scripts/... //src/java_tools/... //src/main/starlark/tests/builtins_bzl/... //src/test/... //src/tools/execlog/... //src/tools/one_version/... //src/tools/singlejar/... //src/tools/workspacelog/... //third_party/ijar/... //tools/aquery_differ/... //tools/python/... //tools/bash/... //tools/test/... -//scripts/packages/...
 ```
 * Run individual test:
