@@ -2,7 +2,7 @@
 
 Below versions of [Apache ActiveMQ](https://activemq.apache.org/) are available in respective distributions at the time of creation of these build instructions:
 *   Ubuntu 22.04 has `5.16.1`
-*   Ubuntu 24.04 have `5.17.6`
+*   Ubuntu 24.04 has `5.17.6`
 
 _**General Notes:**_
 
@@ -13,23 +13,23 @@ _**General Notes:**_
 
 Apache ActiveMQ binaries are available and can be downloaded from [here](http://archive.apache.org/dist/activemq). To use these binaries, different Java flavors can be installed on mentioned distributions.
 
-_**Note:**_ _Apache ActiveMQ(v6.3.2) was verified at the time of creation of these instructions_
+_**Note:**_ _Apache ActiveMQ(v6.4.0) was verified at the time of creation of these instructions_
 
 ## 1. Install Dependencies
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
   ```shell
-  sudo yum install -y wget tar net-tools curl procps
+  sudo yum install -y wget tar net-tools procps
   ```
 
 * SLES 15 SP7
   ```shell
-  sudo zypper install -y net-tools-deprecated wget tar gzip curl 
+  sudo zypper install -y net-tools-deprecated wget tar gzip curl awk 
   ```
 
 * SLES 16
   ```shell
-  sudo zypper install -y iproute2 wget tar gzip curl 
+  sudo zypper install -y iproute2 wget tar gzip curl awk  
   ```
 
 * Ubuntu (22.04, 24.04)
@@ -40,13 +40,13 @@ _**Note:**_ _Apache ActiveMQ(v6.3.2) was verified at the time of creation of the
 ## 2. Install Java
 
 * With IBM Semeru Runtime (previously known as AdoptOpenJDK openj9).
-  * Download and install IBM Semeru Runtime (Java 17 or 21 or 25) on all above mentioned distribution (except ub25.x) from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
+  * Download and install IBM Semeru Runtime (Java 17 or 21 or 25) on all above mentioned distribution from [here](https://developer.ibm.com/languages/java/semeru-runtimes/downloads).
 
 * With Eclipse Adoptium Temurin Runtime (previously known as AdoptOpenJDK hotspot)
   * Download and install Eclipse Adoptium Temurin Runtime (Java 17 or 21 or 25) from [here](https://adoptium.net/temurin/releases/).
 
 * With OpenJDK 17
-  * RHEL (8.10, 9.6, 9.7, 9.8)
+  * RHEL (8.10, 9.6,  9.8)
     ```bash
     sudo yum install -y java-17-openjdk-devel 
     ```
@@ -60,7 +60,7 @@ _**Note:**_ _Apache ActiveMQ(v6.3.2) was verified at the time of creation of the
     ```
 
 * With OpenJDK 21
-  * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-21-openjdk-devel
     ```
@@ -74,17 +74,19 @@ _**Note:**_ _Apache ActiveMQ(v6.3.2) was verified at the time of creation of the
     ```
   
 * With OpenJDK 25
-  * RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+  * RHEL (9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-25-openjdk-devel
+    ```
+  * SLES (15 SP7, 16)
+    ```bash
+    sudo zypper install -y --auto-agree-with-licenses java-25-openjdk java-25-openjdk-devel
     ```
   * Ubuntu (22.04, 24.04)
     ```bash
     sudo apt-get install -y openjdk-25-jdk
     ```
-
-
-
+    
  _**Note:** Versions (v17.0.19 and v21.0.11 and v25.0.3) of IBM Semeru Runtime and (v17.0.19 and v21.0.11 and v25.0.3) of Adoptium Temurin Runtime were used at the time of creation of these instructions._
 
 ## 3. Set JAVA_HOME
@@ -107,7 +109,7 @@ cd $SOURCE_ROOT/<apache-activemq_binary_folder>/bin
 ./activemq start  # Run ActiveMQ as a daemon process
 ```
 
-## 5. Test the Installation
+## 5. Test the Installation (Optional)
 
 Steps to test Apache ActiveMQ installation can be found on their offical website [here](https://activemq.apache.org/components/classic/documentation/getting-started#:~:text=a%20separate%20process.-,Testing%20the%20Installation,-Using%20the%20administrative).
 
