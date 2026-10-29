@@ -1,7 +1,7 @@
 # Building Fluentd
 
-The instructions provided below specify the steps to build [Fluentd](https://www.fluentd.org/) version 1.19.4 on Linux on IBM Z for the following distributions:
-*	RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build [Fluentd](https://www.fluentd.org/) version 1.20.1 on Linux on IBM Z for the following distributions:
+*	RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *	SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
 
@@ -14,14 +14,14 @@ _**General Notes:**_
 
 #### 1.1. Build using script
 
-   If you want to build fluentd using manual steps, go to STEP 1.2.
+   If you want to build Fluentd using manual steps, go to STEP 1.2.
 
-   Use the following commands to build fluentd using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Fluentd/). Please make sure you have wget installed.
+   Use the following commands to build Fluentd using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Fluentd/). Please make sure you have wget installed.
 
    ```
-   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Fluentd/1.19.4/build_fluentd.sh
+   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Fluentd/1.20.1/build_fluentd.sh
 
-   # Build fluentd
+   # Build Fluentd
    bash build_fluentd.sh
    ```
 
@@ -36,9 +36,9 @@ export SOURCE_ROOT=/<source_root>/
 * RHEL 8.10
 
   ```shell
-  sudo yum install wget 
+  sudo yum install -y wget 
   ```
-* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (9.6, 9.8, 10.0, 10.2)
 
   ```shell
   sudo yum install -y rpmdevtools zlib-devel zlib wget
@@ -69,22 +69,22 @@ export SOURCE_ROOT=/<source_root>/
   export PATH=${HOME}/.gem/ruby/bin:$PATH
   ```
 
-#### 1.4. Build and install the latest stable fluentd gem and dependencies
+#### 1.4. Build and install the latest stable Fluentd gem and dependencies
 
 Fluentd is a gem based product, so the rubygem install process will automatically build the necessary native parts
 
 * RHEL
 
   ```shell
-  gem install fluentd -v 1.19.4
+  gem install fluentd -v 1.20.1
   ```
 
 * SLES and Ubuntu
 
   ```shell
-  sudo gem install fluentd -v 1.19.4
+  sudo gem install fluentd -v 1.20.1
   ```
-Once complete it should report that a number of gems including fluentd are installed. Verify the installed version with `gem list fluentd`
+Once complete it should report that a number of gems including Fluentd are installed. Verify the installed version with `gem list fluentd`
 
 
 ## 2. Testing (Optional)
