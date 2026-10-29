@@ -3,5 +3,5 @@ Following is the list of packages that have been ported to Linux on IBM Z, and t
 - [Download collectd exporter](https://github.com/prometheus/collectd_exporter/releases/) (Verified Version: 0.7.1)
 - [Docker Image for k8s prometheus adapter](https://github.com/kubernetes-sigs/prometheus-adapter#official-images) (Verified Version: 0.12.0)
 - [Download Node exporter](https://prometheus.io/download) (Verified Version: 1.12.1)
-- [Download Prometheus](https://prometheus.io/download/) (Verified Version: 3.13.4)
+- [Download Prometheus](https://prometheus.io/download/) (Verified Version: 3.13.5)
 
