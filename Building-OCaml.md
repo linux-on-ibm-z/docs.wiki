@@ -3,16 +3,16 @@
 Below versions of OCaml are available in respective distributions at the time of creation of these build instructions:
 
 *    RHEL 8.10 has `4.07.0`
-*    RHEL (9.6, 9.7, 9.8) have `4.11.1`
-*    RHEL (10.0, 10.1, 10.2) have `5.2.0`
+*    RHEL (9.6, 9.8) have `4.11.1`
+*    RHEL (10.0, 10.2) have `5.2.0`
 *    SLES (15 SP7, 16) have `4.14.2`
 *    Ubuntu 22.04 has `4.13.1`
 *    Ubuntu 24.04 has `4.14.1`
    
 
-The instructions provided below specify the steps to build [OCaml](http://ocaml.org) version 5.5.1 on Linux on IBM Z for following distributions:
-*    RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
-*    SLES (15.7, 16.0)
+The instructions provided below specify the steps to build [OCaml](http://ocaml.org) version 5.5.2 on Linux on IBM Z for following distributions:
+*    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+*    SLES (15 SP7, 16)
 *    Ubuntu (22.04, 24.04)
 
 _**General Notes:**_  
@@ -29,28 +29,28 @@ export SOURCE_ROOT=/<source_root>/
 
 * RHEL (8.10)
   ```shell
-  sudo yum install -y gcc make git gawk sed diffutils
+  sudo yum install -y gcc gcc-c++ make git gawk sed diffutils
   ```
-* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (9.6, 9.8, 10.0, 10.2)
   ```shell
    sudo yum install -y gcc gcc-c++ make git gawk sed diffutils binutils hostname tar unzip cmake curl wget vim patch tcl gettext autoconf libtool automake bzip2 zlib zlib-devel bison
   ```
 
 * SLES (15 SP7, 16)
   ```shell
-  sudo zypper install -y gcc make git gawk sed diffutils
+  sudo zypper install -y gcc gcc-c++ make git gawk sed diffutils
   ```
 * Ubuntu (22.04, 24.04)
   ```shell
   sudo apt-get update
-  sudo apt-get -y install gcc make libc6-dev git gawk sed diffutils
+  sudo apt-get -y install gcc g++ make libc6-dev git gawk sed diffutils
   ```
   
 ## 2. Build and Install
 ### 2.1. Download the OCaml source and navigate into the top-level directory:
   ```shell
   cd $SOURCE_ROOT
-  git clone -b 5.5.1 https://github.com/ocaml/ocaml.git
+  git clone -b 5.5.2 https://github.com/ocaml/ocaml.git
   cd ocaml
   ```
 
@@ -81,4 +81,4 @@ export SOURCE_ROOT=/<source_root>/
   
 ## References: 
  - https://github.com/ocaml/ocaml
- - https://github.com/ocaml/ocaml/blob/5.5.1/INSTALL.adoc
+ - https://github.com/ocaml/ocaml/blob/5.5.2/INSTALL.adoc
