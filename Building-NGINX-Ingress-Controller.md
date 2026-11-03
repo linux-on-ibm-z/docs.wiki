@@ -2,9 +2,9 @@
 
 The instructions provided below specify the steps to build [NGINX Ingress Controller](https://github.com/kubernetes/ingress-nginx) version 1.15.1 on Linux on IBM Z for following distributions:
 
-*    RHEL (8.10, 9.4, 9.6, 9.7, 10.0, 10.1)
+*    RHEL (8.10, 9.6, 10.0)
 *    SLES (15 SP7, 16)
-*    Ubuntu (22.04, 24.04, 25.10)
+*    Ubuntu (22.04, 24.04)
 
 #### Prerequisites:
 
@@ -40,7 +40,7 @@ If the build completes successfully, go to STEP 5 for test execution. In case of
   export SOURCE_ROOT=/<source_root>/
   export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX-ingress-controller/1.15.1/patch
   ```
-*	RHEL (8.10, 9.4, 9.6, 9.7, 10.0, 10.1)
+*	RHEL (8.10, 9.6, 10.0)
 	 ```bash
 	 sudo yum install -y --allowerasing curl git make wget
 	 ```
@@ -50,7 +50,7 @@ If the build completes successfully, go to STEP 5 for test execution. In case of
 	 sudo zypper install -y curl git make which wget
 	 ```
 
-*	Ubuntu (22.04, 24.04, 25.10)
+*	Ubuntu (22.04, 24.04)
 	 ```bash
 	 sudo apt-get update
 	 sudo apt-get install -y curl git make wget
@@ -93,13 +93,13 @@ If the build completes successfully, go to STEP 5 for test execution. In case of
 
 * Create the local docker registry configuration file
 
-```bash
-    cat << EOF > "${I_N_BUILDER_CONFIG}"
-[registry."localhost:5000"]
-http = true
-insecure = true
-EOF
-```
+	```bash
+	cat << EOF > "${I_N_BUILDER_CONFIG}"
+	[registry."localhost:5000"]
+	http = true
+	insecure = true
+	EOF
+	```
 
 * Start the local docker registry
 
