@@ -1,13 +1,12 @@
 # Building pgvector
 
 Below versions of pgvector are available in respective distributions at the time of creation of these build instructions:
-* RHEL (10.0, 10.2) have `0.6.2`
-* SLES (15 SP7, 16) have `0.8.2`
+* RHEL (10.0, 10.2) have `0.8.7`
+* SLES (15 SP7, 16) have `0.8.7`
 * Ubuntu 24.04 has `0.6.0`
 
 The instructions provided below specify the steps to build [pgvector](https://github.com/pgvector/pgvector) version 0.8.7 on Linux on IBM Z for following distributions:
-* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
-* SLES (15 SP7, 16)
+* RHEL (8.10, 9.6, 9.8)
 * Ubuntu (22.04, 24.04)
 
 ### _**General Notes:**_
@@ -44,16 +43,10 @@ export SOURCE_ROOT=/<source_root>/
   sudo yum install -y wget make gcc gcc-c++ git git perl-IPC-Run diffutils perl-Test-Harness perl-core redhat-rpm-config bzip2
   ```
   
-* RHEL (9.6, 9.8, 10.0, 10.2)
+* RHEL (9.6, 9.8)
 
   ```bash
   sudo yum install -y postgresql postgresql-server postgresql-server-devel postgresql-contrib make gcc gcc-c++ git git perl-IPC-Run diffutils perl-Test-Harness perl-core redhat-rpm-config bzip2 readline-devel zlib-devel wget
-  ```
-
-* SLES (15 SP7, 16)
-
-  ```bash
-  sudo zypper install -y postgresql postgresql-server postgresql-server-devel postgresql-contrib make gcc gcc-c++ git perl-IPC-Run perl diffutils bzip2 readline-devel zlib-devel wget
   ```
 
 * Ubuntu 22.04
@@ -106,7 +99,7 @@ export SOURCE_ROOT=/<source_root>/
 
   ```bash
   cd $SOURCE_ROOT/pgvector
-  export PGHOST=/tmp  #RHEL and SLES
+  export PGHOST=/tmp  #RHEL
   make installcheck 
   ```
 
@@ -117,7 +110,7 @@ export SOURCE_ROOT=/<source_root>/
   cd $SOURCE_ROOT/pgvector
   make prove_installcheck   
   
-  #for RHEL (9.x, 10.x) and SLES (15 SP7, 16)
+  #for RHEL 9.x 
   cd $SOURCE_ROOT
   wget https://ftp.postgresql.org/pub/source/v17.8/postgresql-17.8.tar.bz2
   tar -xf postgresql-17.8.tar.bz2
