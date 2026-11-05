@@ -4,9 +4,9 @@ _**General Notes:**_
 
 * _When following the steps below please use a standard permission user unless otherwise specified._
 
-* _Latest installers for Ubuntu and RHEL are available [here](https://www.jenkins.io/doc/book/installing/linux/). Also .deb and .rpm available through [release page](https://github.com/jenkinsci/jenkins/releases/tag/jenkins-2.580.1)._
+* _Latest installers for Ubuntu and RHEL are available [here](https://www.jenkins.io/doc/book/installing/linux/). Also .deb and .rpm available through [release page](https://github.com/jenkinsci/jenkins/releases/tag/jenkins-2.580.2)._
 
-_**Note:** Jenkins version 2.580.1 was verified at the time of creation of these instructions_
+_**Note:** Jenkins version 2.580.2 was verified at the time of creation of these instructions_
 
 Download binary(.war) for Jenkins latest version from [here](https://www.jenkins.io/download/).
 
