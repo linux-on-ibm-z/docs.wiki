@@ -1,6 +1,6 @@
 # Building Falco
 
-The instructions provided below specify the steps to build [Falco](https://falco.org/) version 0.45.1 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Falco](https://falco.org/) version 0.45.2 on Linux on IBM Z for following distributions:
 
 *    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *    SLES (15 SP7, 16)
@@ -19,7 +19,7 @@ If you want to build Falco using manual steps, go to step 2.
 Use the following commands to build Falco using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Falco). Please make sure you have wget installed.
 
 ```
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.1/build_falco.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.2/build_falco.sh
 
 # Run bash build_falco.sh -h to see all available options
 bash build_falco.sh
@@ -29,7 +29,7 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
 ## 2. Install dependencies
   ```
   export SOURCE_ROOT=/<source_root>/
-  PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.1/patch"
+  PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Falco/0.45.2/patch"
   ```
 
 ### 2.1.  Install Basic Dependencies
@@ -65,7 +65,7 @@ In case of error, check logs for more details or go to Step 2 to follow manual b
     sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 50
     export CC=$(which gcc)
     export CXX=$(which g++)
-	```
+    ```
 
   * SLES 16
     ```bash
@@ -131,10 +131,10 @@ sudo make install
 ### 2.5. Build container plugin
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b plugins/container/v0.7.5 https://github.com/falcosecurity/plugins.git
+git clone --depth 1 -b plugins/container/v0.7.6 https://github.com/falcosecurity/plugins.git
 cd plugins/plugins/container
 make libcontainer.so
-tar zcf $SOURCE_ROOT/container-0.7.5-linux-s390x.tar.gz libcontainer.so
+tar zcf $SOURCE_ROOT/container-0.7.6-linux-s390x.tar.gz libcontainer.so
 ```
 
 ## 3. Build and Install
@@ -142,7 +142,7 @@ tar zcf $SOURCE_ROOT/container-0.7.5-linux-s390x.tar.gz libcontainer.so
 ### 3.1. Download source
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b 0.45.1 https://github.com/falcosecurity/falco.git
+git clone --depth 1 -b 0.45.2 https://github.com/falcosecurity/falco.git
 cd falco
 ```
 
