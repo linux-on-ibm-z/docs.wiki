@@ -95,9 +95,18 @@ sudo zypper install -y asciidoc autoconf automake cmake curl libcurl-devel flex 
     libexpat1 libexpat-devel libtirpc-devel libtool libxml2-tools libxslt-tools binutils-devel\
     make makedepend ncurses-devel ninja patch pkg-config libpsl-devel\
     python-xml python3-httplib2 re2c ruby sqlite3 tar \
-    unixODBC wget whichxmlto python3.11 python3-pip python3-devel jq
+    unixODBC wget whichxmlto python3 python3-pip python3-devel jq \
+    zlib-devel libffi-devel libopenssl-devel readline-devel sqlite3-devel xz-devel libbz2-devel
 
-sudo ln -sf /usr/bin/python3.11 /usr/bin/python3
+cd $SOURCE_ROOT
+wget https://www.python.org/ftp/python/3.11.9/Python-3.11.9.tgz
+tar -xf "Python-3.11.9.tgz"
+cd "Python-3.11.9"
+./configure --enable-optimizations --with-ensurepip=install
+make -j4
+sudo make altinstall
+
+sudo ln -sf /usr/local/bin/python3.11 /usr/bin/python3
 sudo ln -sf /usr/bin/python3 /usr/bin/python
 pip3 install pyparsing
 pip3 install httplib2 --user
