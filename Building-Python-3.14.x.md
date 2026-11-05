@@ -10,9 +10,9 @@ Below versions of Python are available in respective distributions at the time o
 * Ubuntu 24.04 has `3.12.3`
 
 The instructions provided below specify the steps to build [Python](https://www.python.org/) version 3.14.10 on Linux on IBM Z for following distributions:
-* RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16.0)
-* Ubuntu (22.04, 24.04, 25.10)
+* Ubuntu (22.04, 24.04)
 
 _**General Notes:**_  
 * _When following the steps below please use a standard permission user unless otherwise specified._
