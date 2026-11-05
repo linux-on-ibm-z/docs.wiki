@@ -25,7 +25,7 @@ If you want to build erlang using manual steps, go to STEP 1.2.
 Use the following commands to build erlang using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Erlang). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/29.1/build_erlang.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Erlang/29.1.2/build_erlang.sh
 
 # Build erlang
 bash build_erlang.sh   #[Provide -t option for executing build with tests and -j to specify java to be used from { IBM_Semeru_8, IBM_Semeru_11, Eclipse_Adoptium_Temurin_11, OpenJDK8, OpenJDK11, IBM_Semeru_17, IBM_Semeru_21, IBM_Semeru_25, Eclipse_Adoptium_Temurin_17, Eclipse_Adoptium_Temurin_21, Eclipse_Adoptium_Temurin_25, OpenJDK8, OpenJDK11, OpenJDK17, OpenJDK21, OpenJDK25 }]
