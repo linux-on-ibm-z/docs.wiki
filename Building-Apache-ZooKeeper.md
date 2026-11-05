@@ -13,7 +13,7 @@ Below versions of Apache ZooKeeper are available in respective distributions at 
 
 Apache ZooKeeper binaries are available and can be downloaded from [here](https://zookeeper.apache.org/releases.html). To use these binaries, different Java flavors can be installed on mentioned distributions.
 
-_**Note:** Apache ZooKeeper(v3.9.6) was verified at the time of creation of these instructions_
+_**Note:** Apache ZooKeeper(v3.9.7) was verified at the time of creation of these instructions_
 
 ## 1. Install Java
 * With Eclipse Adoptium Temurin Runtime (previously known as AdoptOpenJDK hotspot)
@@ -24,13 +24,13 @@ _**Note:** Apache ZooKeeper(v3.9.6) was verified at the time of creation of thes
 
 * With OpenJDK 8
 
-    * RHEL (8.10, 9.6, 9.7, 9.8)
+    * RHEL (8.10, 9.6, 9.8)
 
       ```bash
       sudo yum install -y java-1.8.0-openjdk
       ```
 
-    * SLES (15 SP7)
+    * SLES 15 SP7
 
       ```bash
       sudo zypper install -y java-1_8_0-openjdk
@@ -45,13 +45,13 @@ _**Note:** Apache ZooKeeper(v3.9.6) was verified at the time of creation of thes
 
 * With OpenJDK 11
 
-    * RHEL (8.10, 9.6, 9.7, 9.8)
+    * RHEL (8.10, 9.6, 9.8)
 
       ```bash
       sudo yum install -y java-11-openjdk
       ```
 
-    * SLES (15 SP7)
+    * SLES 15 SP7
 
       ```bash
       sudo zypper install -y java-11-openjdk-devel
@@ -66,7 +66,7 @@ _**Note:** Apache ZooKeeper(v3.9.6) was verified at the time of creation of thes
 
 * With OpenJDK 17
 
-    * RHEL (8.10, 9.6, 9.7, 9.8)
+    * RHEL (8.10, 9.6, 9.8)
 
       ```bash
       sudo yum install -y java-17-openjdk
@@ -87,7 +87,7 @@ _**Note:** Apache ZooKeeper(v3.9.6) was verified at the time of creation of thes
 
 * With OpenJDK 21
 
-    * RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+    * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
       ```bash
       sudo yum install -y java-21-openjdk
