@@ -9,7 +9,7 @@ _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-_**Note:** PM2(v7.1.1) was verified at the time of creation of these instructions_
+_**Note:** PM2(v7.1.2) was verified at the time of creation of these instructions_
 
 ### 1. Install PM2
 #### 1.1. Install dependencies
