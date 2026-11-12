@@ -43,7 +43,7 @@ export SOURCE_ROOT=/<source_root>/
 
   ```bash
   sudo yum groupinstall -y 'Development Tools'
-  sudo yum install -y --allowerasing rpmdevtools wget tar git libtool autoconf make curl python3 flex gcc redhat-rpm-config rpm-build pkgconfig gettext automake gdb bison gcc-c++ binutils procps-ng
+  sudo yum install -y --allowerasing rpmdevtools wget tar git libtool autoconf make curl python3 flex gcc redhat-rpm-config rpm-build pkgconfig gettext automake gdb bison gcc-c++ binutils procps-ng zip
   ```
 
 * SLES (15 SP7, 16)
@@ -56,7 +56,7 @@ export SOURCE_ROOT=/<source_root>/
 
   ```bash
   sudo apt-get update
-  sudo apt-get install -y wget tar git libtool autoconf build-essential curl apt-transport-https cmake python3 procps
+  sudo apt-get install -y wget tar git libtool autoconf build-essential curl apt-transport-https cmake python3 procps zip
   ```
 
 ### 2.2. Install Java
