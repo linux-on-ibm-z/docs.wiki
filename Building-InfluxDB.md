@@ -5,8 +5,8 @@ Below version of InfluxDB is available in respective distributions at the time o
 * Ubuntu (22.04, 24.04) have `1.6.7`
 * SLES 16 has `1.11.6` and `2.7.10`
 
-The instructions provided below specify the steps to build [InfluxDB](https://www.influxdata.com/products/influxdb/) version 3.11.4 on Linux on IBM Z for the following distributions:
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build [InfluxDB](https://www.influxdata.com/products/influxdb/) version 3.12.2 on Linux on IBM Z for the following distributions:
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
@@ -21,7 +21,7 @@ If you want to build InfluxDB using manual steps, go to Step 2.
 Use the following commands to build InfluxDB using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/InfluxDB). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.11.4/build_influxdb.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.12.2/build_influxdb.sh
 # Build InfluxDB
 bash build_influxdb.sh   [Provide -t option for executing build with tests]
 ```
@@ -31,35 +31,39 @@ In case of error, check `logs` for more details or go to STEP 2 to follow manual
 ## 2. Install dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.11.4/patch
+PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.12.2/patch
 ```
 ### 2.1. Install Basic Dependencies
 * RHEL 8.10
   ```bash
-  sudo yum install -y clang git wget curl patch pkg-config python3.12 python3.12-devel python3.12-pip unzip cmake lld ninja-build
+  sudo yum install -y clang git wget curl patch pkg-config python3.12 python3.12-devel python3.12-pip unzip cmake lld ninja-build ncurses-devel
   sudo yum install -y gcc-toolset-11 gcc-toolset-11-gcc gcc-toolset-11-gcc-c++ gcc-toolset-11-libatomic-devel gcc-toolset-11-libstdc++-devel
   source /opt/rh/gcc-toolset-11/enable
   ```
 
 * RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
   ```bash
-  sudo yum install -y clang git wget protobuf protobuf-devel curl patch pkg-config python3 python3-devel cmake diffutils lld ninja-build unzip
+  sudo yum install -y clang git wget protobuf protobuf-devel patch pkg-config python3 python3-devel cmake diffutils lld ninja-build unzip ncurses-devel
+  sudo yum install -y curl   # on RHEL 10.x
   ```
 
 * SLES (15 SP7, 16)
   ```bash
-  sudo zypper install -y git wget which protobuf-devel curl patch pkg-config clang gawk make gcc gcc-c++ cmake diffutils lld19 ninja unzip
+  sudo zypper install -y git wget which protobuf-devel curl patch pkg-config clang gawk make gcc gcc-c++ cmake diffutils lld19 ninja unzip ncurses-devel
 
   # Only for SLES 16
-  python3 python3-devel python3-pip
+  sudo zypper install -y python3 python3-devel python3-pip
 
   # Only for SLES 15 SP7
-  python311 python311-devel python311-pip libexpat1
+  sudo zypper install -y python311 python311-devel python311-pip libexpat1
   sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 60
   sudo zypper install -y gcc14 gcc14-c++
   sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-14 60
   sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 60
   sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 60
+  sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-14 60
+  sudo update-alternatives --set c++ /usr/bin/g++-14
+  sudo update-alternatives --set cc /usr/bin/gcc-14
   ```
 
 * Ubuntu 22.04
@@ -127,33 +131,35 @@ curl -sSL ${PATCH_URL}/arrow.patch | git apply || error "arrow.patch"
 ### 3.2 Build datafusion_udf_wasm_python ELF
 ```bash
 export IOX_QUERY_UDF_PYTHON_WASM="$SOURCE_ROOT/datafusion-udf-wasm/out/datafusion_udf_wasm_python.release.s390x-unknown-linux-gnu.elf"
+ 		
 cd $SOURCE_ROOT
-git clone --recursive -b wasi-sdk-24 --depth 1 https://github.com/webassembly/wasi-sdk
+cargo install --locked just
+cargo install --locked wasm-tools
+curl -LsSf https://astral.sh/uv/0.12.24/install.sh | sh
+if [ -f "$HOME/.local/bin/env" ]; then
+    source $HOME/.local/bin/env
+fi
+
+cd $SOURCE_ROOT
+git clone --recursive -b wasi-sdk-33 --depth 1 https://github.com/webassembly/wasi-sdk
 cd wasi-sdk
-sed -i '22i #include <cstdint>' src/llvm-project/llvm/include/llvm/ADT/SmallVector.h
 
 cmake -G Ninja -B build/toolchain -S . \
     -DWASI_SDK_BUILD_TOOLCHAIN=ON \
     -DCMAKE_INSTALL_PREFIX=build/install
 cmake --build build/toolchain --target install
-cmake --build build/toolchain --target dist
 
 cmake -G Ninja -B build/sysroot -S . \
     -DCMAKE_INSTALL_PREFIX=build/install \
     -DCMAKE_TOOLCHAIN_FILE=build/install/share/cmake/wasi-sdk.cmake \
     -DCMAKE_C_COMPILER_WORKS=ON \
-    -DCMAKE_CXX_COMPILER_WORKS=ON
+    -DCMAKE_CXX_COMPILER_WORKS=ON\
+    -DWASI_SDK_EXCEPTIONS=DUAL
 cmake --build build/sysroot --target install
-cmake --build build/sysroot --target dist
-
-cd $SOURCE_ROOT
-rustup target add wasm32-wasip2
-cargo install --locked cargo-deny
-cargo install --locked just
-curl -LsSf https://astral.sh/uv/0.9.30/install.sh | sh
-if [ -f "$HOME/.local/bin/env" ]; then
-    source $HOME/.local/bin/env
-fi
+				
+cd $SOURCE_ROOT/wasi-sdk/build/install
+mkdir -p lib/clang/22/lib
+cp -a clang-resource-dir/lib/. lib/clang/22/lib/
 
 cd $SOURCE_ROOT
 git clone https://github.com/tombi-toml/tombi.git
@@ -161,14 +167,30 @@ cd tombi
 cargo build --release
 uvx tombi --version
 
-cargo install --locked typos-cli
-cargo install --locked wasm-tools
-
 cd $SOURCE_ROOT
 git clone https://github.com/influxdata/datafusion-udf-wasm
 cd datafusion-udf-wasm
-git checkout -b for-influxdb 89ab4ae6312c3a44859ddd43d9df4d4300d3086a
-export WASI_SDK_LOCAL_TARBALL="$(ls $SOURCE_ROOT/wasi-sdk/build/sysroot/dist/wasi-sysroot-*.tar.gz | head -n1)"
+git checkout -b for-influxdb 9186474d530904e787e8903b61f586c10e97e317
+sed -i '21s|^} else {$|} else if WASI_SDK_SYS == "s390x-linux" {\n    "0000000000000000000000000000000000000000000000000000000000000000"\n} else {|' guests/python/Justfile
+just guests::python::download-python-sdk
+cd $SOURCE_ROOT/datafusion-udf-wasm/guests/python
+python3 -m venv /tmp/pipenv
+/tmp/pipenv/bin/pip install --upgrade pip
+/tmp/pipenv/bin/pip install \
+    --disable-pip-version-check \
+    --no-deps \
+    --ignore-installed \
+    --implementation=py \
+    --abi=none \
+    --platform=any \
+    --isolated \
+    --only-binary=:all: \
+    --python-version=3.14.7 \
+    --requirement=requirements.txt \
+    --target="$PWD/downloads/python-sdk/lib/python3.14/site-packages"
+
+cd $SOURCE_ROOT/datafusion-udf-wasm
+ln -s "$(realpath $SOURCE_ROOT/wasi-sdk/build/install)" guests/python/downloads/wasi-sdk
 just guests::python::build-release
 
 mkdir -p out
@@ -181,7 +203,7 @@ cargo run --bin=compile --features="all-arch" --release -- \
 ### 3.3 Build and install InfluxDB
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b v3.11.4 https://github.com/influxdata/influxdb.git
+git clone --depth 1 -b v3.12.2 https://github.com/influxdata/influxdb.git
 cd influxdb
 curl -sSL ${PATCH_URL}/influxdb.patch | git apply || error "influxdb.patch"
 sed -i "s|SOURCE_ROOT|$SOURCE_ROOT|g" Cargo.toml
@@ -199,7 +221,7 @@ influxdb3 --version
 ```
 Output should be similar to:
 ```bash
-influxdb3 InfluxDB 3 Core, 3.11.4, revision 935d4e0523159fc9ab130fa85d3162565a1e0b26
+influxdb3 InfluxDB 3 Core, 3.12.2, revision cc9769917ab399ed5b48567a92b5d34ed4d918ea
 ```
 
 ### 3.5 Start the InfluxDB service (optional)
@@ -213,5 +235,5 @@ cd $SOURCE_ROOT/influxdb
 cargo nextest run --workspace --nocapture --no-fail-fast
 ```
 ## References:
-- https://github.com/influxdata/influxdb/blob/v3.11.4/CONTRIBUTING.md#building-from-source
+- https://github.com/influxdata/influxdb/blob/v3.12.2/CONTRIBUTING.md#building-from-source
 - https://docs.influxdata.com/influxdb3/core/get-started/
