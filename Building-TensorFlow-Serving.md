@@ -1,6 +1,6 @@
 # Building TensorFlow Serving
 
-The instructions provided here specify the steps to build [TensorFlow Serving](https://www.tensorflow.org/tfx/guide/serving) version 2.20.0 on Linux on IBM Z for the following distributions:
+The instructions provided here specify the steps to build [TensorFlow Serving](https://www.tensorflow.org/tfx/guide/serving) version 2.21.0 on Linux on IBM Z for the following distributions:
 
 * Ubuntu (22.04, 24.04)
 
@@ -16,7 +16,7 @@ TensorFlow Serving can be built manually using STEP 2.
 Use the following commands to build TensorFlow Serving using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/TensorflowServing/). Please ensure `wget` is installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/TensorflowServing/2.20.0/build_tensorflow_serving.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/TensorflowServing/2.21.0/build_tensorflow_serving.sh
 bash build_tensorflow_serving.sh    [Provide -t option for executing build with tests]
 ```
 
@@ -27,7 +27,7 @@ If the build completes successfully, go to STEP 4. In case of error, check `logs
 
 ```shell
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/TensorflowServing/2.20.0/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/TensorflowServing/2.21.0/patch"
 
 sudo apt-get update
 sudo apt-get install -y wget automake libtool
@@ -44,10 +44,10 @@ cd $SOURCE_ROOT
 sudo apt-get install -y lsb-release software-properties-common gnupg
 wget https://apt.llvm.org/llvm.sh
 chmod +x llvm.sh
-sudo ./llvm.sh 21
+sudo ./llvm.sh 22
 
-sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-21 110
-sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-21 110
+sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 110
+sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 110
 clang --version
 ```
 
@@ -61,22 +61,12 @@ sudo cp $SOURCE_ROOT/bazel/output/bazel /usr/local/bin/bazel
 bazel --version
 ```
 
-### 2.5.  Clone Boost
-
-```shell
-cd /tmp
-git clone https://github.com/boostorg/boost
-cd boost
-git checkout b7b1371294b4bdfc8d85e49236ebced114bc1d8f
-git submodule update --init --recursive
-```
-
 ## 3. Build and Install
 
 ### 3.1. Download source code
 ```shell
 cd $SOURCE_ROOT
-git clone -b 2.20.0 https://github.com/tensorflow/serving
+git clone -b 2.21.0 https://github.com/tensorflow/serving
 cd serving
 ```
 
@@ -101,7 +91,7 @@ _**Note:** TensorFlow Serving build is resource intensive operation. If build co
 _Requires TensorFlow already installed — see Section 2.2._
 ```bash
 export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=True
-pip3 install tensorflow-serving-api==2.20.0
+pip3 install tensorflow-serving-api==2.21.0
 ```
 
 Copy binary to access it from anywhere, make sure `/usr/local/bin` is in `$PATH`. Run command:
@@ -113,8 +103,8 @@ tensorflow_model_server --version
 
 The following output should be seen in the console:
 ```bash
-TensorFlow ModelServer: 2.20.0+dev.sha.bc7e9d2b
-TensorFlow Library: 2.20.0-dev0+selfbuilt
+TensorFlow ModelServer: 2.21.0+dev.sha.75c8de0a
+TensorFlow Library: 2.21.0-dev0+selfbuilt
 ```
 
 ## 4. Execute Test Suite (Optional)
