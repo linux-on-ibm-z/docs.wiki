@@ -1,6 +1,6 @@
 # Building OPA
 
-The instructions specify the steps to build [OPA](https://www.openpolicyagent.org/) version 1.21.4 on Linux on IBM Z for following distributions:
+The instructions specify the steps to build [OPA](https://www.openpolicyagent.org/) version 1.22.3 on Linux on IBM Z for following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -29,7 +29,7 @@ If you want to build OPA using manual steps, go to STEP 3.
 Use the following commands to build OPA using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/OPA). Please make sure you have `wget` installed.
 
 ```bash
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.21.4/build_opa.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.22.3/build_opa.sh
 
 # Build OPA
 bash build_opa.sh   [Provide -t option for executing build with tests]
@@ -41,7 +41,7 @@ If the build and tests complete successfully, go to STEP 6. In case of error, ch
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.21.4/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.22.3/patch"
 ```
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
@@ -84,7 +84,7 @@ go version
 
 ```bash
 cd $SOURCE_ROOT
-git clone -b v1.21.4 https://github.com/open-policy-agent/opa.git
+git clone --depth 1 -b v1.22.0 https://github.com/open-policy-agent/opa.git
 cd opa
 curl -sSL $PATCH_URL/opa.patch | git apply -
 make build
@@ -113,7 +113,7 @@ cd $SOURCE_ROOT/opa
 ./opa_linux_s390x run
 ```
 
-Please refer to [Running OPA](https://www.openpolicyagent.org/docs/latest/#running-opa) for more information
+Please refer to [Install and Run OPA](https://www.openpolicyagent.org/docs#install-and-run-opa) for more information
 
 ## Reference:
 
