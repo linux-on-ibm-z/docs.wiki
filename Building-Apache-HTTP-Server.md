@@ -8,7 +8,7 @@ Below versions of Apache HTTP Server are available in respective distributions a
 *    Ubuntu 22.04 has `2.4.52`
 *    Ubuntu 24.04 has `2.4.58`
 
-The instructions provided below specify the steps to build [Apache HTTP Server](https://httpd.apache.org/) version 2.4.69 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Apache HTTP Server](https://httpd.apache.org/) version 2.4.71 on Linux on IBM Z for following distributions:
 *	RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *	SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
@@ -24,7 +24,7 @@ If you want to build Apache http server using manual steps, go to STEP 2.
 Use the following commands to build Apache http server using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/ApacheHttpServer). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheHttpServer/2.4.69/build_apachehttpserver.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheHttpServer/2.4.71/build_apachehttpserver.sh
 
 # Build Apache HTTP Server
 bash build_apachehttpserver.sh
@@ -61,13 +61,13 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
 ```sh
 export SOURCE_ROOT=/<source_root>/
 cd $SOURCE_ROOT
-git clone -b 2.4.69 https://github.com/apache/httpd.git
+git clone -b 2.4.71 https://github.com/apache/httpd.git
 
 cd $SOURCE_ROOT/httpd/srclib
 git clone -b 1.7.6 https://github.com/apache/apr.git
 
 cd $SOURCE_ROOT/httpd/srclib
-git clone -b 1.6.3 https://github.com/apache/apr-util.git
+git clone -b 1.6.6 https://github.com/apache/apr-util.git
 ```
 
 ### 2.3. Build and Install Apache HTTP Server
