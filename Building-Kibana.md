@@ -1,8 +1,8 @@
 # Building Kibana
 
-The instructions provided below specify the steps to install [Kibana](https://www.elastic.co/products/kibana) 9.3.0 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to install [Kibana](https://www.elastic.co/products/kibana) version 9.4.3 on Linux on IBM Z for following distributions:
 
-* RHEL (8.10, 9.4, 9.6, 9.7)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7)
 * Ubuntu (22.04, 24.04)
 
@@ -18,7 +18,7 @@ If you want to build Kibana using manual steps, go to STEP 2.
 Use the following commands to build Kibana using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Kibana). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kibana/9.3.0/build_kibana.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kibana/9.4.3/build_kibana.sh
 
 # Build Kibana
 bash build_kibana.sh
@@ -30,21 +30,27 @@ If the build completes successfully, go to STEP 6. In case of error, check `logs
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kibana/9.3.0/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Kibana/9.4.3/patch"
 ```
 
 ### 2.1. Install Basic Dependencies
 
-* RHEL (8.10, 9.4, 9.6, 9.7)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
   ```bash
-  PYVER="3" # only for rhel9.x
+  PYVER="3" # only for rhel9.x and rhel10.x
   PYVER="39" # only for rhel8.x
   export npm_config_python="/usr/bin/python3.9" # only for rhel8.x
   export PYTHON="/usr/bin/python3.9" # only for rhel8.x
+  ZLIB_PKG="zlib-devel" # only for rhel8.x and rhel9.x
+  ZLIB_PKG="zlib-ng-compat-devel" # only for rhel10.x
   ```
   ```bash
-  sudo dnf install -y --allowerasing curl git gcc-c++ gzip make python${PYVER} java-21-openjdk-devel unzip zip tar wget patch xz pkg-config expat-devel glib2-devel meson ninja-build brotli cmake clang clang-devel llvm-devel perl coreutils ed expect file gnupg2 iproute iputils less openssl-devel python${PYVER}-devel python${PYVER}-pip python${PYVER}-requests python${PYVER}-setuptools python${PYVER}-six python${PYVER}-wheel python${PYVER}-pyyaml zlib-devel
+  sudo dnf install -y --allowerasing curl git gcc-c++ gzip make python${PYVER} java-21-openjdk-devel unzip zip tar wget patch xz pkg-config expat-devel glib2-devel meson ninja-build brotli cmake clang clang-devel llvm-devel perl coreutils ed expect file gnupg2 iproute iputils less openssl-devel python${PYVER}-devel python${PYVER}-pip python${PYVER}-requests python${PYVER}-setuptools python${PYVER}-six python${PYVER}-wheel python${PYVER}-pyyaml ${ZLIB_PKG}
+  ```
+  ```bash
+  sudo dnf install -y gcc-toolset-13-gcc-c++ # only for rhel8.x
+  source /opt/rh/gcc-toolset-13/enable # only for rhel8.x
   ```
   
 * SLES (15 SP7)
@@ -76,7 +82,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 
 ```bash
 cd $SOURCE_ROOT
-export NODE_JS_VERSION="22.22.0"
+export NODE_JS_VERSION="24.14.1"
 sudo mkdir -p /usr/local/lib/nodejs
 wget https://nodejs.org/dist/v$NODE_JS_VERSION/node-v$NODE_JS_VERSION-linux-s390x.tar.xz
 sudo tar xf node-v$NODE_JS_VERSION-linux-s390x.tar.xz -C /usr/local/lib/nodejs
@@ -111,11 +117,11 @@ npm install -g yarn
   cargo --version
 
   cd $SOURCE_ROOT
-  git clone -b v1.41.7 https://github.com/moonrepo/moon
+  git clone -b v2.1.0 https://github.com/moonrepo/moon
   cd moon
   cargo fetch
-  sed -i 186,187d $HOME/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/extism-convert-1.12.0/src/encoding.rs 
-  cargo build --workspace
+  find $HOME/.cargo/registry/src/ -wholename "*/extism-convert-*/src/encoding.rs" -exec sed -i '186,187d' {} + || true
+  cargo build --bin moon
   sudo cp target/debug/moon /usr/local/bin/moon
   export PATH="/usr/local/bin":$PATH 
   moon --version
@@ -127,7 +133,7 @@ npm install -g yarn
 
   ```bash
   cd $SOURCE_ROOT
-  git clone --depth 1 -b v9.3.0 https://github.com/elastic/kibana.git
+  git clone --depth 1 -b v9.4.3 https://github.com/elastic/kibana.git
   cd kibana
   ```
 
@@ -136,7 +142,7 @@ npm install -g yarn
   ```bash
   cd $SOURCE_ROOT/kibana
   curl -sSL $PATCH_URL/kibana_patch.diff | git apply
-  sed -i '95s/0.34.4/0.34.3/;2043s/0.34.4/0.34.3/' package.json # only on rhel and ubuntu:22.04
+  sed -i 's/"0.34.5"/"0.34.3"/g;s/"0.34.4"/"0.34.3"/g' package.json # only on rhel and ubuntu:22.04
   ```
 
 * Bootstrap Kibana
@@ -147,14 +153,21 @@ npm install -g yarn
   export MOON_DISABLE_NATIVE=1
   export MOON_BINARY_PATH=/usr/local/bin/moon
   yarn kbn bootstrap --network-timeout 1000000
-  # If build fail on this then use `yarn kbn bootstrap --force-install`
+  # If build fails on this then use `yarn kbn bootstrap --force-install`
+  ```
+
+* Build LMDB native addon
+
+  ```bash
+  cd $SOURCE_ROOT/kibana/node_modules/lmdb
+  npm run install
   ```
 
 * Build Kibana
 
   ```bash
   cd $SOURCE_ROOT/kibana
-  export NODE_OPTIONS="--max_old_space_size=8192"
+  export NODE_OPTIONS="--max-old-space-size=8192"
   node scripts/build --release --skip-os-packages
   ```
 
@@ -166,8 +179,8 @@ npm install -g yarn
 cd $SOURCE_ROOT
 mkdir -p "$SOURCE_ROOT/elasticsearch"
 cd "$SOURCE_ROOT/elasticsearch"
-curl -sSL "https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Elasticsearch/9.3.0/build_elasticsearch.sh" > build_elasticsearch.sh
-sed -i '48,77d;182,194d;235,249d' ./build_elasticsearch.sh
+curl -sSL "https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Elasticsearch/9.4.3/build_elasticsearch.sh" > build_elasticsearch.sh
+sed -i '74,103d;346,360d;405,421d' ./build_elasticsearch.sh
 bash ./build_elasticsearch.sh -y -k
 ```
 
@@ -179,7 +192,7 @@ git clone --depth 1 -b v2.5.1 https://github.com/parcel-bundler/watcher.git
 cd watcher
 yarn --frozen-lockfile --ignore-scripts
 npm install node-gyp -g
-yarn prebuild --arch s390x -t 22.0.0
+yarn prebuild --arch s390x -t 24.0.0
 mkdir -p "${SOURCE_ROOT}/kibana/node_modules/@parcel/watcher-linux-s390x-glibc/"
 cp build/Release/obj.target/watcher.node "${SOURCE_ROOT}/kibana/node_modules/@parcel/watcher-linux-s390x-glibc/"
 cat << "EOF" > "${SOURCE_ROOT}/kibana/node_modules/@parcel/watcher-linux-s390x-glibc/package.json"
@@ -246,6 +259,7 @@ cp ./target/debug/selenium-manager "$SOURCE_ROOT"/kibana/node_modules/selenium-w
 cd $SOURCE_ROOT
 git clone -b v0.33.4 https://github.com/lovell/sharp.git
 cd sharp
+sed -i 's/-std=c++0x/-std=c++17/' src/binding.gyp
 npm install --build-from-source
 cd $SOURCE_ROOT/kibana/node_modules/@img
 cp -r $SOURCE_ROOT/sharp/node_modules/@img/sharp-linux-s390x .
@@ -259,7 +273,7 @@ export NODE_OPTIONS="--max-old-space-size=8192"
 export TEST_BROWSER_HEADLESS=1
 export DISABLE_BOOTSTRAP_VALIDATION=true
 export BROWSERSLIST_IGNORE_OLD_DATA=true
-export KBN_ES_SNAPSHOT_URL="$SOURCE_ROOT/elasticsearch/elasticsearch/distribution/archives/linux-s390x-tar/build/distributions/elasticsearch-9.3.0-SNAPSHOT-linux-s390x.tar.gz"
+export KBN_ES_SNAPSHOT_URL="$SOURCE_ROOT/elasticsearch/elasticsearch/distribution/archives/linux-s390x-tar/build/distributions/elasticsearch-9.4.3-SNAPSHOT-linux-s390x.tar.gz"
 ```
 
 ### 4.6. Build Kibana Platform Plugins
@@ -300,18 +314,15 @@ _**Notes:**_
 * _The following test case failures can be ignored as they are seen on x86 also:_
 
   `src/platform/packages/shared/kbn-test/jest.config.js`<br>
-  `node_modules/@elastic/ems-client/jest.config.js`<br>
-  `node_modules/@elastic/ecs/jest.config.js`<br>
-  `node_modules/@elastic/node-crypto/jest.config.js`<br>
-  `node_modules/@n8n/json-schema-to-zod/jest.config.js`<br>
-  `node_modules/@searchkit/sdk/jest.config.js`<br>
-  `node_modules/redux-saga-testing/jest.config.js`<br>
-  `node_modules/sass-embedded/dist/jest.config.js`<br>
-  `node_modules/tsconfig-paths-webpack-plugin/jest.config.js`<br>
-  `src/core/server/integration_tests/ci_checks/jest.integration.config.js`<br>
+  `x-pack/platform/packages/shared/kbn-profiler-cli/jest.config.js`<br>
+  `x-pack/solutions/observability/plugins/apm_data_access/jest.config.js`<br>
+  `x-pack/solutions/security/plugins/security_solution/public/siem_migrations/jest.config.js`<br>
+  `x-pack/solutions/security/plugins/security_solution/public/timelines/jest.config.js`<br>
+  `src/cli/jest.integration.config.js`<br>
   `src/core/server/integration_tests/elasticsearch/jest.integration.config.js`<br>
+  `src/core/server/integration_tests/node/jest.integration.config.js`<br>
+  `src/core/server/integration_tests/saved_objects/serverless/migrations/jest.integration.config.js`<br>
   `x-pack/platform/plugins/shared/fleet/jest.integration.config.js`<br>
-  `src/platform/test/api_integration/config.js`<br>
   `src/platform/test/server_integration/http/platform/config.ts`<br>
   `x-pack/platform/test/fleet_api_integration/config.agent_policy.ts`<br>
   `x-pack/platform/test/fleet_api_integration/config.epm.ts`<br>
@@ -334,35 +345,21 @@ _**Notes:**_
   `x-pack/solutions/observability/plugins/slo/jest.config.js`<br>
   `x-pack/solutions/observability/plugins/synthetics/jest.config.js`<br>
   `src/core/server/integration_tests/saved_objects/migrations/group1/jest.integration.config.js`<br>
-  `src/core/server/integration_tests/saved_objects/migrations/group2/jest.integration.config.js`<br>
-  `src/core/server/integration_tests/ui_settings/jest.integration.config.js`<br>
 
 * _The following test case failures are not related to functionality and can be safely ignored:_
 
   `src/dev/build/tasks/nodejs/verify_existing_node_builds_task.test.ts`</br>
   `src/dev/build/tasks/nodejs/extract_node_builds_task.test.ts`</br>
   `src/dev/build/lib/config.test.ts`</br>
-  
+  `src/platform/packages/private/kbn-screenshotting-server/src/config/create_config.test.ts`</br>
+
 * _The following test case failures can be ignored as they require ml support which is not available on s390x:_
 
   `x-pack/platform/test/alerting_api_integration/spaces_only/tests/alerting/group2/config.ts`<br>
   `x-pack/platform/test/cases_api_integration/security_and_spaces/config_trial.ts`<br>
   `x-pack/solutions/observability/test/api_integration_deployment_agnostic/configs/stateful/oblt.ai_agent.stateful.config.ts`<br>
   `x-pack/solutions/observability/test/api_integration_deployment_agnostic/configs/stateful/oblt.ai_assistant.stateful.config.ts`<br>
-  `x-pack/solutions/observability/test/api_integration_deployment_agnostic/configs/stateful/oblt.apm.stateful.config.ts`<br>
-  `x-pack/solutions/observability/test/apm_api_integration/trial/config.ts`<br>
-  `x-pack/solutions/observability/test/observability_api_integration/trial/config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/detection_engine/rule_execution_logic/machine_learning/trial_license_complete_tier/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/prebuilt_rules/common/configs/edge_cases/ess_trial_license.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/prebuilt_rules/customization_enabled/customization/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/prebuilt_rules/customization_enabled/upgrade_prebuilt_rules/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/prebuilt_rules/customization_enabled/upgrade_prebuilt_rules/diffable_rule_fields/type_specific_fields/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/rule_bulk_actions/trial_license_complete_tier/configs/ess.config.ts`<br>
   `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/rule_creation/trial_license_complete_tier/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/rule_patch/trial_license_complete_tier/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/rules_management/rule_update/trial_license_complete_tier/configs/ess.config.ts`<br>
-  `x-pack/solutions/security/test/security_solution_api_integration/test_suites/detections_response/telemetry/trial_license_complete_tier/configs/ess.config.ts`<br>
-  `x-pack/solutions/observability/test/functional/config.firefox.ts`<br>
   `x-pack/platform/test/api_integration/apis/ml/config.ts`<br>
 
 * _Selenium test cases which require chromium will fail as chromium is not supported on s390x_
@@ -378,7 +375,7 @@ _**Notes:**_
 ```bash
 cd $SOURCE_ROOT/kibana
 sudo mkdir /usr/share/kibana/
-sudo tar -xzf target/kibana-9.3.0-linux-s390x.tar.gz -C /usr/share/kibana --strip-components 1
+sudo tar -xzf target/kibana-9.4.3-linux-s390x.tar.gz -C /usr/share/kibana --strip-components 1
 sudo ln -sf /usr/share/kibana/bin/* /usr/bin/
 
 sudo groupadd [username]
