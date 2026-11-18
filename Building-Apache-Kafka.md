@@ -8,7 +8,7 @@
 
 Starting with version 3.2.0, Apache Kafka binaries include native support for s390x and can be downloaded from [here](https://kafka.apache.org/downloads).  To use these binaries, different Java flavors can be installed on mentioned distributions.
 
-_**Note**: Apache Kafka (4.3.1) was verified at the time of creation of these instructions_
+_**Note**: Apache Kafka (v4.4.0) was verified at the time of creation of these instructions_
 
 ## 1. Install Dependencies
 
@@ -18,7 +18,7 @@ export SOURCE_ROOT=/<source_root>/
 
 ### 1.1.  Install Basic Dependencies
 
-  * RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
       ```shell
       sudo yum install -y tar gzip wget
       ```
@@ -41,7 +41,7 @@ export SOURCE_ROOT=/<source_root>/
   * Download and install Eclipse Adoptium Temurin Runtime (Java 17, 21 and 25) from [here](https://adoptium.net/temurin/releases/).
 
 * With OpenJDK 17
-  * RHEL (8.10, 9.6, 9.7)
+  * RHEL (8.10, 9.6, 9.8)
     ```bash
     sudo yum install -y java-17-openjdk-devel
     ```
@@ -55,7 +55,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
 
 * With OpenJDK 21
-  * RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-21-openjdk-devel
     ```
@@ -69,7 +69,7 @@ export SOURCE_ROOT=/<source_root>/
     ```
     
 * With OpenJDK 25
-  * RHEL (9.6, 9.7, 10.0, 10.1)
+  * RHEL (9.6, 9.8, 10.0, 10.2)
     ```bash
     sudo yum install -y java-25-openjdk-devel
     ```
