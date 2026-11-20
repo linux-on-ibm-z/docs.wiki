@@ -3,14 +3,14 @@
 Below versions of PostgreSQL are available in respective distributions at the time of creation of these build instructions:
 
 * RHEL 8.10 has `10.23`
-* RHEL (9.6, 9.7, 9.8) have `13.23`
-* RHEL (10.0, 10.1, 10.2) have `16.14`
+* RHEL (9.6, 9.8) have `13.23`
+* RHEL (10.0, 10.2) have `16.15`
 * SLES (15 SP7, 16) have `18.4`
-* Ubuntu 22.04 has `14.23`
-* Ubuntu 24.04 has `16.14`
+* Ubuntu 22.04 has `14.24`
+* Ubuntu 24.04 has `16.15`
 
-The instructions provided below specify the steps to build [PostgreSQL](https://www.postgresql.org/) version 18.6 on Linux on IBM Z for
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+The instructions provided below specify the steps to build [PostgreSQL](https://www.postgresql.org/) version 18.7 on Linux on IBM Z for
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * Ubuntu (22.04, 24.04)
 * SLES (15 SP7, 16)
 
@@ -25,7 +25,7 @@ If you want to build postgreSQL using manual steps, go to STEP 2.
 Use the following commands to build postgreSQL using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/PostgreSQL ). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PostgreSQL/18.6/build_postgresql.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PostgreSQL/18.7/build_postgresql.sh
 
 # Build PostgreSQL
 bash build_postgresql.sh   [Provide -t option for executing build with tests]
@@ -43,7 +43,7 @@ If the build completes successfully, follow the notes at the end of the script a
   ```
   sudo yum install -y git wget gcc gcc-c++ tar make readline-devel zlib-devel bison flex glibc-langpack-en procps-ng diffutils patch curl libicu-devel
   ```
-* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (9.6, 9.8, 10.0, 10.2)
   ```
   sudo yum install -y git wget gcc gcc-c++ tar make readline-devel zlib-devel bison flex glibc-langpack-en procps-ng diffutils patch curl libicu-devel perl-FindBin perl-File-Compare
   ```
@@ -70,14 +70,14 @@ If the build completes successfully, follow the notes at the end of the script a
 
   ```
   cd $SOURCE_ROOT
-  wget https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.gz
-  tar xf postgresql-18.6.tar.gz
+  wget https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.gz
+  tar xf postgresql-18.7.tar.gz
   ```
 
 #### 2.4. Build and Install PostgreSQL 
 
   ```
-  cd $SOURCE_ROOT/postgresql-18.6
+  cd $SOURCE_ROOT/postgresql-18.7
   ./configure --without-icu
   make
   make check
