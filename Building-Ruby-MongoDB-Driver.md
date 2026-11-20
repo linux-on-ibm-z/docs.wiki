@@ -5,9 +5,9 @@ Below versions of Ruby Driver for MongoDB are available in respective distributi
 *   RHEL 8.10 has `2.5.1`
 *   Ubuntu (22.04, 24.04) have `2.5.1-1`
 
-The instructions provided below specify the steps to build [MongoDB Ruby Driver](https://www.mongodb.com/docs/ruby-driver/current/) version 2.26.0 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [MongoDB Ruby Driver](https://www.mongodb.com/docs/ruby-driver/current/) version 2.26.1 on Linux on IBM Z for following distributions:
 
-*   RHEL (8.10, 9.6, 9.7, 10.0, 10.1)
+*   RHEL (8.10, 9.6, 10.0)
 *   SLES (15.7, 16.0)
 *   Ubuntu (22.04, 24.04)
 
@@ -27,7 +27,7 @@ export SOURCE_ROOT=/<source_root>/
     sudo yum install -y make gcc redhat-rpm-config wget
     ```
 
-*   RHEL (9.6, 9.7, 10.0, 10.1)
+*   RHEL (9.6, 10.0)
     ```
     sudo yum install -y make gcc ruby ruby-devel zlib-devel redhat-rpm-config
     ```
@@ -49,7 +49,7 @@ export SOURCE_ROOT=/<source_root>/
 
 #### 1.3. Install the mongo gem
     
-    sudo gem install mongo -v 2.26.0                   # RHEL, SLES and Ubuntu       
+    sudo gem install mongo -v 2.26.1                   # RHEL, SLES and Ubuntu       
     
 ### 2. Basic validation test
 
@@ -87,7 +87,7 @@ db = Mongo::Client.new([ server_addr ], :database => test_db)
 
 db[:collection].drop
 
-result = db[:collection].insert_one({ company: 'IBM' , project: 'MongoDB Driver', language: 'Ruby', version: '2.26.0'})
+result = db[:collection].insert_one({ company: 'IBM' , project: 'MongoDB Driver', language: 'Ruby', version: '2.26.1'})
 
 3.times { |i| db[:collection].insert_one({ _id: i+1, line: i+1 }) }
 
@@ -103,7 +103,7 @@ ruby test.rb
 
 Executing the test program should produce a similar output to this (the Object IDs will vary):
 ```shell
-{"_id"=>BSON::ObjectId('5cc9a7de87e6fd31c75b5fd9'), "company"=>"IBM", "project"=>"MongoDB Driver", "language"=>"Ruby", "version"=>"2.26.0"}
+{"_id"=>BSON::ObjectId('5cc9a7de87e6fd31c75b5fd9'), "company"=>"IBM", "project"=>"MongoDB Driver", "language"=>"Ruby", "version"=>"2.26.1"}
 {"_id"=>1, "line"=>1}
 {"_id"=>2, "line"=>2}
 {"_id"=>3, "line"=>3}
