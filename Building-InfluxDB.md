@@ -41,7 +41,7 @@ PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Influx
   source /opt/rh/gcc-toolset-11/enable
   ```
 
-* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (9.6, 9.8, 10.0, 10.2)
   ```bash
   sudo yum install -y clang git wget protobuf protobuf-devel patch pkg-config python3 python3-devel cmake diffutils lld ninja-build unzip ncurses-devel
   sudo yum install -y curl   # on RHEL 10.x
