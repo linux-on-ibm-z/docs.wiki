@@ -9,7 +9,7 @@ Below versions of HAProxy are available in respective distributions at the time 
 *   Ubuntu 22.04 has `2.4.30`
 *   Ubuntu 24.04 has `2.8.30`
 
-The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.4.7 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.4.8 on Linux on IBM Z for following distributions:
 *   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
@@ -27,7 +27,7 @@ If you want to build haproxy using manual steps, go to STEP 1.2
 Use the following commands to build HAProxy using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/HAProxy). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.7/build_haproxy.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.8/build_haproxy.sh
 
 # Build HAProxy
 bash build_haproxy.sh [Provide -t option for executing build with tests]
@@ -38,7 +38,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 ### 1.2. Install the build dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.7/patch
+export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.8/patch
 ```
 
 *   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
@@ -88,9 +88,9 @@ _**Note:** All supported RHEL distributions use the distro-provided OpenSSL inst
 
 ```bash
 cd $SOURCE_ROOT
-wget https://www.haproxy.org/download/3.4/src/haproxy-3.4.7.tar.gz
-tar xzvf haproxy-3.4.7.tar.gz
-cd haproxy-3.4.7
+wget https://www.haproxy.org/download/3.4/src/haproxy-3.4.8.tar.gz
+tar xzvf haproxy-3.4.8.tar.gz
+cd haproxy-3.4.8
 ```
 
 ### 1.5. Build and Install HAProxy
@@ -145,7 +145,7 @@ haproxy -v
 ### 2.2. Run regression tests.
 ```bash
 cd $SOURCE_ROOT
-cd haproxy-3.4.7
+cd haproxy-3.4.8
 
 # Add JWE/JWT patch for correcting OpenSSL length handling on s390x
 curl -fsSL ${PATCH_URL}/jwe_s390x.patch -o jwe_s390x.patch
