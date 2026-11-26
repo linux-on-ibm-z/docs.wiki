@@ -1,8 +1,8 @@
 # Building Beats
 
-The instructions provided below specify the steps to build [Beats](https://www.elastic.co/products/beats) version 9.5.5 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [Beats](https://www.elastic.co/products/beats) version 9.5.7 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.8)
+- RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 - SLES 15 SP7
 - Ubuntu (22.04, 24.04)
 
@@ -19,7 +19,7 @@ If you want to build Beats using manual steps, go to STEP 2.
 Use the following commands to build Beats using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Beats). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.5/build_beats.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.7/build_beats.sh
 
 # Build Beats
 bash build_beats.sh   [Provide -t option for executing build with tests]
@@ -31,26 +31,26 @@ If the build completes successfully, go to STEP 4. In case of error, check `logs
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.5/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.7/patch"
 ```
 
-- RHEL (8.10, 9.6, 9.8)
+- RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
   ```bash
-  sudo yum install -y git curl make wget tar gcc gcc-c++ libpcap-devel openssl openssl-devel which acl zlib-devel patch systemd-devel libjpeg-devel python3-devel bzip2-devel gdbm-devel libdb-devel libffi-devel libuuid-devel ncurses-devel readline-devel sqlite-devel tk-devel xz xz-devel
+  sudo yum install -y git curl make wget tar gcc gcc-c++ libpcap-devel openssl openssl-devel which acl zlib-devel patch systemd-devel libjpeg-devel python3-devel bzip2-devel gdbm-devel libdb-devel libffi-devel libuuid-devel ncurses-devel readline-devel sqlite-devel tk-devel xz xz-devel iproute
   ```
 
 - SLES 15 SP7
 
   ```bash
-  sudo zypper install -y git curl gawk make wget tar gcc gcc-c++ libpcap libpcap-devel acl patch libsystemd0 systemd-devel libjpeg62-devel openssl libopenssl-devel zlib-devel gzip gdbm-devel libbz2-devel libdb-4_8-devel libffi-devel libnsl-devel libuuid-devel ncurses-devel readline-devel sqlite3-devel tk xz-devel timezone
+  sudo zypper install -y git curl gawk make wget tar gcc gcc-c++ libpcap libpcap-devel acl patch libsystemd0 systemd-devel libjpeg62-devel openssl libopenssl-devel zlib-devel gzip gdbm-devel libbz2-devel libdb-4_8-devel libffi-devel libnsl-devel libuuid-devel ncurses-devel readline-devel sqlite3-devel tk xz-devel timezone iproute2
   ```
 
 - Ubuntu (22.04, 24.04)
 
   ```bash
   sudo apt-get update
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git curl make wget tar gcc g++ libcap-dev libpcap0.8-dev openssl libssh-dev acl rsync tzdata patch fdclone libsystemd-dev libjpeg-dev libffi-dev libbz2-dev libdb-dev libgdbm-dev liblzma-dev libncurses-dev libreadline-dev libsqlite3-dev libssl-dev tk-dev uuid-dev xz-utils zlib1g-dev
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git curl make wget tar gcc g++ libcap-dev libpcap0.8-dev openssl libssh-dev acl rsync tzdata patch fdclone libsystemd-dev libjpeg-dev libffi-dev libbz2-dev libdb-dev libgdbm-dev liblzma-dev libncurses-dev libreadline-dev libsqlite3-dev libssl-dev tk-dev uuid-dev xz-utils zlib1g-dev iproute2
   ```
 
 ### 2.1. Install and configure Python
@@ -83,11 +83,11 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 
 ```bash
 cd $SOURCE_ROOT
-wget -q https://go.dev/dl/go1.26.8.linux-s390x.tar.gz
-chmod ugo+r go1.26.8.linux-s390x.tar.gz
-sudo mkdir -p /usr/local/go-1.26.8
-sudo tar -C /usr/local/go-1.26.8 --strip-components=1 -xzf go1.26.8.linux-s390x.tar.gz
-export GOROOT=/usr/local/go-1.26.8
+wget -q https://go.dev/dl/go1.26.10.linux-s390x.tar.gz
+chmod ugo+r go1.26.10.linux-s390x.tar.gz
+sudo mkdir -p /usr/local/go-1.26.10
+sudo tar -C /usr/local/go-1.26.10 --strip-components=1 -xzf go1.26.10.linux-s390x.tar.gz
+export GOROOT=/usr/local/go-1.26.10
 export PATH=$GOROOT/bin:$PATH
 sudo update-alternatives --install /usr/bin/s390x-linux-gnu-gcc s390x-linux-gnu-gcc /usr/bin/gcc 10   # For RHEL & SLES
 go version
@@ -133,7 +133,7 @@ export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=true
 export PYTHON_EXE=python3.9
 mkdir -p $GOPATH/src/github.com/elastic
 cd $GOPATH/src/github.com/elastic
-git clone -b v9.5.5 https://github.com/elastic/beats.git
+git clone -b v9.5.7 https://github.com/elastic/beats.git
 ```
 
 ### 3.2. Compile, test and generate configuration files for `Beats`
@@ -162,14 +162,19 @@ go mod tidy
 make
 make update
 make fmt
+```
 
+  Upstream `tk-btf` does not support s390x, so the `auditbeat` kprobes unit tests fail with `unsupported architecture`. Build `tk-btf` with the s390x patch and point `auditbeat` at it. The version must match the `tk-btf` version in `beats/go.mod` (`v0.3.0` for Beats 9.5.7), otherwise the `replace` is ignored.
+
+```bash
+export TK_BTF_VERSION=v0.3.0
 cd $GOPATH/src/github.com/elastic
-git clone -b v0.2.0 https://github.com/elastic/tk-btf.git
+git clone -b ${TK_BTF_VERSION} https://github.com/elastic/tk-btf.git
 cd tk-btf
-curl -sSL ${PATCH_URL}/tk-btf.patch | git apply - || error "tk-btf patch"
+curl -sSL ${PATCH_URL}/tk-btf.patch | git apply -
 go generate ./...
 cd $GOPATH/src/github.com/elastic/beats/auditbeat
-go mod edit -replace=github.com/elastic/tk-btf@v0.2.0=$GOPATH/src/github.com/elastic/tk-btf
+go mod edit -replace=github.com/elastic/tk-btf@${TK_BTF_VERSION}=$GOPATH/src/github.com/elastic/tk-btf
 go mod tidy
 make unit
 make test
@@ -203,7 +208,7 @@ cp -r build/kibana .
 _**Notes:**_
 
 - We are skipping integration-test as it uses dockerfiles and docker images specific to x86.
-- Below tests are failing on s390x and x86   
+- Below tests are failing on s390x and x86
   _`github.com/elastic/beats/v7/filebeat/input/journald`_
 
 ## 4. To start individual Beats (Optional)
