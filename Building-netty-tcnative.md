@@ -5,7 +5,7 @@ Below versions of netty-tcnative are available in respective distributions at th
 *    SLES 15 SP7 has `2.0.84`
 
 
-The instructions provided below specify the steps to build [netty-tcnative](https://netty.io/wiki/forked-tomcat-native.html) version 2.0.85 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [netty-tcnative](https://netty.io/wiki/forked-tomcat-native.html) version 2.0.86 on Linux on IBM Z for following distributions:
 
 *    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *    SLES (15 SP7, 16)
@@ -23,7 +23,7 @@ If you want to build netty-tcnative using manual steps, go to STEP 2.
 Use the following commands to build netty-tcnative using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/netty-tcnative). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.85/build_netty.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.86/build_netty.sh
 
 # Build netty-tcnative
 bash build_netty.sh [Provide -h to see a list of supported Java JDK variant]
@@ -34,7 +34,7 @@ If the build completes successfully, go to STEP 6. In case of error, check `logs
 ### 2. Install dependencies
 ```shell
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.85/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/netty-tcnative/2.0.86/patch"
 ```
 
 * RHEL (8.10, 10.0, 10.2)
@@ -90,8 +90,7 @@ sudo ldconfig /usr/local/lib64
 * With Eclipse Adoptium Temurin Runtime
 	* Download and install Eclipse Adoptium Temurin Runtime (Java 11 or 17) from [here](https://adoptium.net/temurin/releases/).
    
-* Download and install AdoptOpenJDK Hotspot (Java 8) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u292-b10/OpenJDK8U-jdk_s390x_linux_hotspot_8u292b10.tar.gz
-) .
+* Download and install AdoptOpenJDK Hotspot (Java 8) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u292-b10/OpenJDK8U-jdk_s390x_linux_hotspot_8u292b10.tar.gz) .
   
 * With OpenJDK 17
   * RHEL (8.10, 9.6, 9.8)
@@ -115,7 +114,7 @@ sudo ldconfig /usr/local/lib64
     sudo yum install -y java-11-openjdk-devel
     ```
 
-   * SLES 15 SP7
+  * SLES 15 SP7
     ```bash
     sudo zypper install -y java-11-openjdk-devel
     ```
@@ -148,21 +147,21 @@ sudo ldconfig /usr/local/lib64
  export PATH=$JAVA_HOME/bin:$PATH
 ```
 
-_**Note:** At the time of creation of these build instructions, netty-tcnative was verified with Eclipse Adoptium Temurin Runtime (Java 11 build 11.0.31_11, Java 17 build 17.0.19_10), OpenJDK Runtime Environment (AdoptOpenJDK Java 8)(build 1.8.0_8u292b10), OpenJDK 8, 11 and 17._
+_**Note:** At the time of creation of these build instructions, netty-tcnative was verified with Eclipse Adoptium Temurin Runtime (Java 11 build 11.0.33.1+1, Java 17 build 17.0.21.1+2), IBM Semeru Runtime Open Edition (Java 8 build 8.0.512.0, Java 11 build 11.0.33.0, Java 17 build 17.0.21.0), OpenJDK Runtime Environment (AdoptOpenJDK Java 8)(build 1.8.0_292-b10), OpenJDK 8, 11 and 17._
 
 ### 4. Download source code
 ```shell
  cd $SOURCE_ROOT
- git clone -b netty-tcnative-parent-2.0.85.Final https://github.com/netty/netty-tcnative.git
+ git clone -b netty-tcnative-parent-2.0.86.Final https://github.com/netty/netty-tcnative.git
  cd netty-tcnative
 ```
 
 ### 5. Build netty-tcnative
 ```shell
  cd $SOURCE_ROOT/netty-tcnative
- #Replace boringssl source code link to the one supported on s390x.
- wget -O boringssl-compat.patch "${PATCH_URL}/boringssl-compat.patch"
- patch -p1 < $SOURCE_ROOT/netty-tcnative/boringssl-compat.patch
+ #Use the s390x-supported BoringSSL source and guard SSL_CREDENTIAL APIs missing from it.
+ wget -O boringssl-s390x.patch "${PATCH_URL}/boringssl-s390x.patch"
+ patch -p1 < $SOURCE_ROOT/netty-tcnative/boringssl-s390x.patch
 ```
 
  * Build netty-tcnative
