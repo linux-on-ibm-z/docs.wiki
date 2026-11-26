@@ -2,10 +2,11 @@
 Below versions of PHP Driver for MongoDB are available in respective distributions at the time of creation of these build instructions:
 
 * RHEL (9.6, 9.8) have `1.20.1`
+* RHEL (10.0, 10.2) have `2.5.7`
 * Ubuntu 22.04 has `1.12.0`
 * Ubuntu 24.04 has `1.15.0`
 
-The instructions provided below specify the steps to build [PHP Driver for MongoDB](https://www.mongodb.com/docs/drivers/php/) version 2.5.6 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [PHP Driver for MongoDB](https://www.mongodb.com/docs/drivers/php/) version 2.5.8 on Linux on IBM Z for following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -41,7 +42,7 @@ export SOURCE_ROOT=/<source_root>/
 
 * SLES (15 SP7, 16)
   ```bash
-  sudo zypper install -y cyrus-sasl-devel gcc libopenssl-devel make php8 php8-devel php8-pecl pkg-config which gawk
+  sudo zypper install -y cyrus-sasl-devel gcc libopenssl-devel make php8 php8-devel php8-pecl pkg-config which gawk findutils
   ```
 
 * Ubuntu (22.04, 24.04)
@@ -56,14 +57,21 @@ cd $SOURCE_ROOT
 wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.12/build_php.sh
 bash build_php.sh -y
 wget https://pear.php.net/go-pear.phar
-php go-pear.phar
-export PATH=/usr/local/lib:$SOURCE_ROOT/pear/bin:$PATH
+sudo env PATH=$PATH php go-pear.phar
 ```
 
 ### 1.3. Install MongoDB PHP driver
-  ```bash
-  sudo pecl install mongodb-2.5.6
-  ```
+  * RHEL 8.x, 9.x
+
+    ```bash
+    sudo env PATH=$PATH pecl install mongodb-2.5.8
+    ```
+
+  * Other distros
+
+    ```bash
+    sudo pecl install mongodb-2.5.8
+    ```
   _**Notes:**_
   * You may also use `sudo env PATH=$PATH <command>` if any command fails with `command not found` error.
   * If you encounter this error: `Connection to 'pecl.php.net:443' failed: Unable to find the socket transport "ssl"`,
@@ -71,7 +79,7 @@ export PATH=/usr/local/lib:$SOURCE_ROOT/pear/bin:$PATH
     ```bash
     sudo sed -i 's|$PHP -C -n -q |$PHP -C -q |' `which pecl`
     ```
-  * The MongoDB PHP driver requires libbson and libmongoc, so it will use bundled versions (1.30.3) of the libraries, if they aren't present.
+  * The MongoDB PHP driver requires libbson and libmongoc, so it will use bundled versions (2.5.9) of the libraries, if they aren't present.
 ### 1.4. Enable PHP extension
 ```bash
 sudo cp /usr/local/lib/php.ini-development /usr/local/lib/php.ini (only on Rhel 8.x and 9.x)
