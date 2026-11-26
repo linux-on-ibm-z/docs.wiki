@@ -12,7 +12,7 @@ _**General Notes:**_
 
 MongoDB Java Driver Jars are available and can be downloaded from [here](https://repo1.maven.org/maven2/org/mongodb/mongodb-driver-sync/). Refer to instructions [here](https://docs.mongodb.com/drivers/java/sync/current/) for installation and usage of this driver. To use these Jars, Java needs to be installed on mentioned distributions.
 
-_**Note:** MongoDB Java Driver version 5.14.0 was verified at the time of creation of these instructions._
+_**Note:** MongoDB Java Driver version 5.15.0 was verified at the time of creation of these instructions._
 
 ### 1.  Install Dependencies
 
