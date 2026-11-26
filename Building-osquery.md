@@ -1,8 +1,9 @@
 # Building osquery
 
-The instructions provided below specify the steps to build [osquery](https://github.com/osquery/osquery) version 5.23.1 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [osquery](https://github.com/osquery/osquery) version 5.24.1 on Linux on IBM Z for the following distributions:
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+* SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
 _**General Notes:**_
@@ -10,7 +11,7 @@ _**General Notes:**_
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 * _Docker is required for building the osquery-toolchain._
 
-Note: osquery (5.23.1) was verified with docker version 29.4.1 at the time of creation of these instructions.
+Note: osquery (5.24.1) was verified with docker version 29.4.1 at the time of creation of these instructions.
 
 ## 1. Build using script
 
@@ -19,7 +20,7 @@ If you want to build osquery using manual steps, go to STEP 2.
 Use the following commands to build osquery using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/osquery). Please make sure `wget` is installed.
 
 ```shell
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/osquery/5.23.1/build_osquery.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/osquery/5.24.1/build_osquery.sh
 
 # Build osquery
 bash build_osquery.sh [Provide -t option for executing build with tests]
@@ -32,19 +33,44 @@ If the build and tests complete successfully, go to STEP 7. In case of error, ch
 ```bash
 export SOURCE_ROOT=/<source_root>/
 export TOOLCHAIN_BUILD=$SOURCE_ROOT/toolchain-build
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/osquery/5.23.1/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/osquery/5.24.1/patch"
 ```
 
 ## 3. Install Dependencies
 
 ### 3.1 Install Basic Dependencies
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+
+    The `help2man`, `ninja-build`, `python3-wheel` and `texinfo` packages are provided by the CodeReady Builder repository, so enable it first:
+
+    ```bash
+    sudo yum install -y yum-utils
+    sudo yum-config-manager --enable codeready-builder-for-rhel-$(source /etc/os-release && echo ${VERSION_ID%%.*})-s390x-rpms
+    ```
 
     ```bash
     sudo yum install -y git python3 python3-pip python3-setuptools python3-psutil python3-six python3-wheel python3-devel \
     gcc-c++ gcc automake autoconf gettext bison flex unzip help2man libtool ncurses-devel make ninja-build curl \
     patch texinfo gawk wget xz bzip2 cmake pkgconfig ca-certificates file perl rpm binutils
+    ```
+
+* SLES (15 SP7)
+
+    ```bash
+    sudo zypper install -y git-core python3 python3-pip python3-setuptools python3-psutil python3-six python3-wheel python3-devel \
+    gcc-c++ gcc automake autoconf gettext-tools bison flex unzip help2man libtool ncurses-devel make ninja curl \
+    patch texinfo gawk wget xz bzip2 cmake pkg-config ca-certificates file perl rpm binutils tar gzip
+    ```
+
+* SLES (16)
+
+    SLES 16 does not ship a `texinfo` package, `makeinfo` provides the same tooling, and `pkg-config` is provided by `pkgconf-pkg-config`. The Python packages are installed into a virtual environment in the next step, so they are not needed here.
+
+    ```bash
+    sudo zypper install -y git-core python3 python3-devel \
+    gcc-c++ gcc automake autoconf gettext-tools bison flex unzip help2man libtool ncurses-devel make ninja curl \
+    patch makeinfo gawk wget xz bzip2 cmake pkgconf-pkg-config ca-certificates file perl rpm binutils tar gzip
     ```
 
 * Ubuntu (22.04, 24.04)
@@ -58,7 +84,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 
 ### 3.2. Install required Python packages
 
-* For Ubuntu 24.04:
+* For SLES 16 and Ubuntu 24.04:
 
     ```bash
 	python3 -m venv $SOURCE_ROOT/osquery-venv
@@ -67,10 +93,10 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 	python3 -m pip install psutil timeout_decorator thrift==0.11.0 osquery pexpect==3.3 docker
     ```
 
-* For RHEL and Ubuntu 22.04:
+* For RHEL, SLES 15 SP7 and Ubuntu 22.04:
 
     ```bash
-    python3 -m pip install --user timeout_decorator thrift==0.11.0 osquery pexpect==3.3 docker
+    python3 -m pip install --user timeout_decorator thrift==0.11.0 osquery pexpect==3.3 docker "requests>=2.26"
     ```
 
 ## 4. Build the osquery toolchain using Docker
@@ -126,7 +152,7 @@ The output should display the clang version information from the toolchain.
 
 ```bash
 cd $SOURCE_ROOT
-git clone -b 5.23.1 https://github.com/osquery/osquery.git
+git clone -b 5.24.1 https://github.com/osquery/osquery.git
 cd osquery
 git submodule update --init --recursive
 ```
@@ -149,12 +175,6 @@ git submodule update --init --recursive
 
     ```bash
     curl -sSL ${PATCH_URL}/linux_test_case_rhel.patch | git apply -
-    ```
-
-* RHEL 10.2 only:
-
-    ```bash
-    sed -i '/"appldata",/a\                           "crypto",' tests/integration/tables/system_controls.cpp
     ```
 
 ### 5.3. Build osquery
@@ -187,6 +207,8 @@ ctest --output-on-failure -R tools_tests_testfschangestable
 **Note:** 
 - The test case `tools_tests_testfschangestable` requires Docker to be installed and running.
 
+_**Known limitation:** The BPF-based tables `bpf_process_events` and `bpf_socket_events` are registered but return no rows on s390x. osquery's vendored `ebpfpub` uses the deprecated BPF helper `bpf_probe_read`, which the kernel provides only on architectures that select `ARCH_HAS_NON_OVERLAPPING_ADDRESS_SPACE` (x86_64 and aarch64). s390x does not, so the `clone` probe is rejected by the kernel verifier and the BPF event publisher does not start. This is not reported when querying the tables; it is only visible in the `osqueryd` log when running with `--disable_events=false --enable_bpf_events=true`. The Audit-based `process_events` and `socket_events` tables are unaffected and remain the supported path. Upstream has deprecated the BPF tables and plans to remove them in osquery 6.0.0, see [process-auditing.md](https://github.com/osquery/osquery/blob/5.24.1/docs/wiki/deployment/process-auditing.md) and [osquery#8691](https://github.com/osquery/osquery/issues/8691)._
+
 ## 7. Verification (Optional)
 
 ### 7.1. Verify osquery installation
@@ -198,7 +220,7 @@ cd $SOURCE_ROOT/osquery/build
 
 Expected output:
 ```bash
-osqueryi version 5.23.1
+osqueryi version 5.24.1
 ```
 
 ### 7.2. Start osquery interactive shell
