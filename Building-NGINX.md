@@ -11,7 +11,7 @@ Below versions of NGINX are available in respective distributions at the time of
 *    Ubuntu 24.04 has `1.24.0`
 
 
-The instructions provided below specify the steps to build [NGINX](http://nginx.org/) version 1.30.6 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [NGINX](http://nginx.org/) version 1.30.8 on Linux on IBM Z for the following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -29,7 +29,7 @@ The instructions provided below specify the steps to build [NGINX](http://nginx.
    Use the following commands to build nginx using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/NGINX). Please make sure you have wget installed.
     
    ```
-   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.6/build_nginx.sh
+   wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.8/build_nginx.sh
 
    # Build nginx
    bash build_nginx.sh  
@@ -41,7 +41,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.6/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/NGINX/1.30.8/patch"
 ```
 
 * RHEL (8.10, 9.6, 9.8)
@@ -65,13 +65,13 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
   sudo apt-get install -y git curl wget tar gcc make libpcre3-dev openssl libssl-dev zlib1g zlib1g-dev
   ```
 
-### 1.3. Download and unpack the NGINX 1.30.6 source package
+### 1.3. Download and unpack the NGINX 1.30.8 source package
 
 ```source-shell
 cd $SOURCE_ROOT
-wget http://nginx.org/download/nginx-1.30.6.tar.gz
-tar xvf nginx-1.30.6.tar.gz
-cd nginx-1.30.6
+wget http://nginx.org/download/nginx-1.30.8.tar.gz
+tar xvf nginx-1.30.8.tar.gz
+cd nginx-1.30.8
 ```
 
 ### 1.4. Build and Install NGINX
@@ -113,12 +113,6 @@ cd nginx-1.30.6
 * SLES 16
   ```source-shell
   sudo zypper install -y libedit-devel gd-devel libmaxminddb-devel pcre2-devel libopenssl-devel libxml2-devel libxslt-devel ffmpeg-7 perl-Cache-Memcached perl-CryptX perl-GD perl-IO-Socket-SSL perl perl-Protocol-WebSocket perl-FCGI uwsgi python313-uwsgi-python3
-
-  #Install perl-HTTP-Request-AsCGI manually using below commands.
-  curl -LO "https://download.opensuse.org/tumbleweed/repo/oss/noarch/perl-HTTP-Request-AsCGI-1.200.0-1.3.noarch.rpm"
-  sudo zypper install ./perl-HTTP-Request-AsCGI-1.200.0-1.3.noarch.rpm
-  perl -MHTTP::Request::AsCGI -e 'print "Module loaded successfully on Perl $^V\n"'
-  rm -rf perl-HTTP-Request-AsCGI-1.200.0-1.3.noarch.rpm
   ```
   
 * Ubuntu (22.04, 24.04)
@@ -132,7 +126,7 @@ cd nginx-1.30.6
 cd $SOURCE_ROOT
 git clone https://github.com/nginx/nginx-tests.git
 cd nginx-tests
-TEST_NGINX_BINARY=$SOURCE_ROOT/nginx-1.30.6/objs/nginx prove .
+TEST_NGINX_BINARY=$SOURCE_ROOT/nginx-1.30.8/objs/nginx prove .
 ```
 
 All tests should pass.
