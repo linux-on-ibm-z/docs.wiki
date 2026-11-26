@@ -5,7 +5,7 @@
 
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-_**Note:** Neo4j version 5.26.32 was verified at the time of the creation of these instructions_
+_**Note:** Neo4j version 5.26.34 was verified at the time of the creation of these instructions_
 
 ## 1. Install dependencies
 
@@ -16,18 +16,18 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
    ```
-   sudo yum install -y git wget tar
+   sudo yum install -y git wget curl tar
    ```
 
 * SLES (15 SP7, 16)
    ```
-   sudo zypper install -y git wget tar
+   sudo zypper install -y git wget curl tar
    ```
 
 * Ubuntu (22.04, 24.04)
    ```
    sudo apt-get update
-   sudo apt install -y git wget tar
+   sudo apt install -y git wget curl tar
    ```
 
 * Install Maven
@@ -36,7 +36,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
    wget https://archive.apache.org/dist/maven/maven-3/3.9.12/binaries/apache-maven-3.9.12-bin.tar.gz
    tar -zxf apache-maven-3.9.12-bin.tar.gz
    export PATH=$SOURCE_ROOT/apache-maven-3.9.12/bin:$PATH
-   export MAVEN_OPTS="-Xmx2048m -Xss8m"
+   export MAVEN_OPTS="-Xmx2048m -Xss8m -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=256m"
    ```
 
 ## 2. Install Java
@@ -69,7 +69,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
     sudo apt-get install -y openjdk-21-jdk
     ```
 
- _**Note:** Versions (v17.0.20 and v21.0.12) of OpenJDK were used at the time of the creation of these instructions._
+ _**Note:** Versions (v17.0.20.1 and v21.0.9) of OpenJDK were used at the time of the creation of these instructions._
 
 ## 3. Set Environment variables
 
@@ -81,7 +81,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
 ## 4. Build Neo4j
    ```shell
    cd $SOURCE_ROOT
-   git clone -b 5.26.32 https://github.com/neo4j/neo4j.git
+   git clone -b 5.26.34 https://github.com/neo4j/neo4j.git
    cd neo4j
    curl -sSL $PATCH_URL/neo4j.patch | git apply -
    mvn spotless:apply
