@@ -6,7 +6,7 @@
 
 Apache Storm binaries are available and can be downloaded from [here](https://storm.apache.org/downloads.html).
 
-_**Note:** Apache Storm version 3.1.0 was verified at the time of creation of these instructions_
+_**Note:** Apache Storm version 3.2.0 was verified at the time of creation of these instructions_
 
 ## 1. Install dependencies
 ```
@@ -18,7 +18,7 @@ export SOURCE_ROOT=/<source_root>/
   sudo ln /usr/bin/python3 /usr/bin/python
   ```
 
-* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (9.6, 9.8, 10.0, 10.2)
   ```bash
   sudo yum install -y curl which procps tar wget python3
   ```
@@ -37,7 +37,7 @@ export SOURCE_ROOT=/<source_root>/
 
 ## 2. Install Java
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
    * With Eclipse Temurin
       * Download and install Eclipse Temurin JDK (Java 25) from [here](https://adoptium.net/temurin/releases/).
@@ -86,4 +86,4 @@ Note: Please refer to [Storm docs](https://storm.apache.org/releases/current/Tut
 	
 ## References:
 - http://storm.apache.org/releases/current/index.html
-- https://github.com/apache/storm/blob/v3.1.0/DEVELOPER.md
+- https://github.com/apache/storm/blob/v3.2.0/DEVELOPER.md
