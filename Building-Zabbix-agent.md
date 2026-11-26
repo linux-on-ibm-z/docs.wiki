@@ -10,7 +10,7 @@ Below versions of [Zabbix](https://www.zabbix.com/) agent are available in respe
 
 **Note:** Ubuntu 24.04 does not provide a `zabbix-agent` package in its default repositories at the time of creation of these build instructions.
 
-The instructions provided below specify the steps to build Zabbix agent version 7.0.32 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build Zabbix agent version 8.0.0 on Linux on IBM Z for following distributions:
 *    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *    SLES (15 SP7, 16)
 *    Ubuntu (22.04, 24.04)
@@ -25,10 +25,10 @@ The instructions provided below specify the steps to build Zabbix agent version 
 
 If you want to build Zabbix agent using manual steps, go to STEP 2.
 
-Use the following commands to build Zabbix agent using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/7.0.32). Please make sure you have `wget` installed.
+Use the following commands to build Zabbix agent using the [build script](https://github.com/linux-on-ibm-z/scripts/tree/master/Zabbix/8.0.0). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/7.0.32/build_zabbixagent.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Zabbix/8.0.0/build_zabbixagent.sh
 
 # Build zabbix agent
 bash build_zabbixagent.sh
@@ -64,14 +64,14 @@ bash build_zabbixagent.sh
 
     ```
     cd $SOURCE_ROOT
-    wget https://cdn.zabbix.com/zabbix/sources/stable/7.0/zabbix-7.0.32.tar.gz
-    tar -xzf zabbix-7.0.32.tar.gz
+    wget https://cdn.zabbix.com/zabbix/sources/stable/8.0/zabbix-8.0.0.tar.gz
+    tar -xzf zabbix-8.0.0.tar.gz
     ```
 
  * Install Zabbix agent
 
     ```
-    cd $SOURCE_ROOT/zabbix-7.0.32
+    cd $SOURCE_ROOT/zabbix-8.0.0
     export CFLAGS="-std=gnu99"
     ./configure --enable-agent --with-libpcre2
     make -j$(nproc)
@@ -80,7 +80,7 @@ bash build_zabbixagent.sh
 
 
 ## 4. Start Zabbix agent (Optional)
-Follow the official guide given [here](https://www.zabbix.com/documentation/7.0/en/manual/concepts/agent) to verify the installation.
+Follow the official guide given [here](https://www.zabbix.com/documentation/8.0/en/manual/concepts/agent) to verify the installation.
 
 ## References:
 - https://www.zabbix.com/documentation/7.0/manual/installation
