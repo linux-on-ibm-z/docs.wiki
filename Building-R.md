@@ -3,13 +3,13 @@
 Below versions of R are available in respective distributions at the time of creation of these build instructions:
 
 * RHEL 8.10 has `4.5.3`
-* RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2) have `4.6.1`
+* RHEL (9.6, 9.8, 10.0, 10.2) have `4.6.2`
 * SLES 15 SP7 has `4.3.1`
 * SLES 16 has `4.4.1`
 * Ubuntu 22.04 has `4.1.2`
 * Ubuntu 24.04 has `4.3.3`
 
-The instructions provided below specify the steps to build [R](https://cran.r-project.org/) version 4.6.1 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [R](https://cran.r-project.org/) version 4.6.2 on Linux on IBM Z for following distributions:
 * RHEL 8.10
 * SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
@@ -23,10 +23,10 @@ The instructions provided below specify the steps to build [R](https://cran.r-pr
 
 If you want to build R using manual steps, go to step 2.
 
-Use the following commands to build R using the build [script](https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/R/4.6.1/build_r.sh).  Please make sure you have wget installed.
+Use the following commands to build R using the build [script](https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/R/4.6.2/build_r.sh).  Please make sure you have wget installed.
 
 ```bash
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/R/4.6.1/build_r.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/R/4.6.2/build_r.sh
 
 # Build R
 bash build_r.sh  [Provide -t option for executing build along with tests] 
@@ -42,7 +42,7 @@ export SOURCE_ROOT=/<source_root>/
   * RHEL 8.10
 
       ```bash
-      sudo yum install -y wget curl tar gzip bzip2 xz make gcc gcc-c++ gcc-gfortran zlib-devel bzip2-devel xz-devel pcre2-devel readline-devel libcurl-devel openssl-devel libicu-devel cairo-devel pango-devel fontconfig-devel freetype-devel libjpeg-turbo-devel libpng-devel libtiff-devel libX11-devel libXt-devel libXext-devel tcl-devel tk-devel texinfo help2man diffutils patch which java-11-openjdk-devel texlive
+      sudo yum install -y wget curl tar gzip bzip2 xz make gcc gcc-c++ gcc-gfortran zlib-devel bzip2-devel xz-devel pcre2-devel readline-devel libcurl-devel openssl-devel libicu-devel cairo-devel pango-devel fontconfig-devel freetype-devel libjpeg-turbo-devel libpng-devel libtiff-devel libX11-devel libXt-devel libXext-devel tcl-devel tk-devel texinfo help2man diffutils patch which java-11-openjdk-devel texlive glibc-langpack-en
       ```
 
   * SLES (15 SP7, 16)
@@ -66,9 +66,9 @@ export SOURCE_ROOT=/<source_root>/
 
   ```bash
   cd $SOURCE_ROOT
-  curl -sSL https://cran.r-project.org/src/base/R-4/R-4.6.1.tar.gz | tar xzf -
+  curl -sSL https://cran.r-project.org/src/base/R-4/R-4.6.2.tar.gz | tar xzf -
   mkdir build && cd build
-  ../R-4.6.1/configure --with-x=no --with-pcre1 --disable-java
+  ../R-4.6.2/configure --with-x=no --with-pcre1 --disable-java
   make -j$(nproc)
   sudo make install
   ```
@@ -85,7 +85,7 @@ export SOURCE_ROOT=/<source_root>/
     cd $SOURCE_ROOT/build
     sudo yum install -y texlive
     export LANG="en_US.UTF-8"
-    make check
+    DFLTCC=0 make check
     ```
 
   * For SLES (15 SP7, 16) 
@@ -94,7 +94,7 @@ export SOURCE_ROOT=/<source_root>/
     cd $SOURCE_ROOT/build
     sudo zypper install -y texlive-courier texlive-dvips
     export LANG="en_US.UTF-8"
-    make check
+    DFLTCC=0 make check
     ```
 
   * For Ubuntu (22.04, 24.04)
@@ -105,8 +105,9 @@ export SOURCE_ROOT=/<source_root>/
     sudo locale-gen "en_US.UTF-8"
     sudo locale-gen "en_GB.UTF-8"
     export LANG="en_US.UTF-8"
-    make check
+    DFLTCC=0 make check
     ```
+ _**Note: DFLTCC=0 disables hardware-assisted DEFLATE compression. This avoids the compressed-size mismatch in R's reg-tests-1a.R regression test, where the generated gzip file exceeds the expected size.**_
 
 ### 4.2. Check for version of R-package installed
 
@@ -116,4 +117,3 @@ export SOURCE_ROOT=/<source_root>/
 
 ## References:
 - https://www.r-project.org/
-
