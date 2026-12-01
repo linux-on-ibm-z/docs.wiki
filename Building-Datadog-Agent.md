@@ -1,5 +1,5 @@
 # Building Datadog Agent
-###### This file has been modified with the assistance of AI Tool [claude 4.6]  
+###### This file has been modified with the assistance of AI Tools
   
 The instructions provided below specify the steps to build [Datadog Agent](https://github.com/DataDog/datadog-agent) version 7.79.2 on Linux on IBM Z for the following distributions:
 
