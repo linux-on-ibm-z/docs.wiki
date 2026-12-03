@@ -2,7 +2,7 @@
 
 The instructions provided below specify the steps to build [Apache Cassandra](http://cassandra.apache.org/) version 5.0.9 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.7, 9.8)
+- RHEL (8.10, 9.6, 9.8)
 - SLES (15 SP7, 16)
 - Ubuntu (22.04, 24.04)
 
@@ -45,7 +45,7 @@ export SOURCE_ROOT=/<source_root>/
   sudo yum install -y gcc-toolset-11 gcc-toolset-11-gcc gcc-toolset-11-gcc-c++ gcc-toolset-11-libatomic-devel gcc-toolset-11-libstdc++-devel
   ```
 
-- RHEL (9.6, 9.7, 9.8)
+- RHEL (9.6, 9.8)
   ```shell
   sudo yum install -y curl ant junit ant-junit git which gcc-c++ make automake autoconf libtool libstdc++ libstdc++-static.s390x tar wget patch words libXt-devel libX11-devel texinfo unzip maven procps gawk cmake golang
   ```

@@ -2,7 +2,7 @@
 
 The instructions provided below specify the steps to build [Apache Cassandra](http://cassandra.apache.org/) version 4.1.12 on Linux on IBM Z for the following distributions:
 
-- RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+- RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 - SLES (15 SP7, 16)
 - Ubuntu (22.04, 24.04)
 
@@ -44,7 +44,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
   ```shell
   sudo yum install -y curl git which gcc-c++ make automake autoconf libtool libstdc++ tar wget patch words libXt-devel libX11-devel unzip python39-devel procps gawk maven
   ```
-- RHEL (9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+- RHEL (9.6, 9.8, 10.0, 10.2)
   ```shell
   sudo yum install -y curl ant junit ant-junit git which gcc-c++ make automake autoconf libtool libstdc++ tar wget patch words libXt-devel libX11-devel texinfo unzip python3-devel maven procps gawk
   ```
