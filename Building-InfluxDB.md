@@ -5,7 +5,7 @@ Below version of InfluxDB is available in respective distributions at the time o
 * Ubuntu (22.04, 24.04) have `1.6.7`
 * SLES 16 has `1.11.6` and `2.7.10`
 
-The instructions provided below specify the steps to build [InfluxDB](https://www.influxdata.com/products/influxdb/) version 3.12.2 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [InfluxDB](https://www.influxdata.com/products/influxdb/) version 3.12.3 on Linux on IBM Z for the following distributions:
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
@@ -21,7 +21,7 @@ If you want to build InfluxDB using manual steps, go to Step 2.
 Use the following commands to build InfluxDB using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/InfluxDB). Please make sure you have `wget` installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.12.2/build_influxdb.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.12.3/build_influxdb.sh
 # Build InfluxDB
 bash build_influxdb.sh   [Provide -t option for executing build with tests]
 ```
@@ -31,7 +31,7 @@ In case of error, check `logs` for more details or go to STEP 2 to follow manual
 ## 2. Install dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.12.2/patch
+PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/InfluxDB/3.12.3/patch
 ```
 ### 2.1. Install Basic Dependencies
 * RHEL 8.10
@@ -49,7 +49,7 @@ PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Influx
 
 * SLES (15 SP7, 16)
   ```bash
-  sudo zypper install -y git wget which protobuf-devel curl patch pkg-config clang gawk make gcc gcc-c++ cmake diffutils lld19 ninja unzip ncurses-devel
+  sudo zypper install -y git wget which protobuf-devel curl patch pkg-config clang gawk make gcc gcc-c++ cmake diffutils lld19 ninja unzip ncurses-devel findutils
 
   # Only for SLES 16
   sudo zypper install -y python3 python3-devel python3-pip
@@ -203,7 +203,7 @@ cargo run --bin=compile --features="all-arch" --release -- \
 ### 3.3 Build and install InfluxDB
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b v3.12.2 https://github.com/influxdata/influxdb.git
+git clone --depth 1 -b v3.12.3 https://github.com/influxdata/influxdb.git
 cd influxdb
 curl -sSL ${PATCH_URL}/influxdb.patch | git apply || error "influxdb.patch"
 sed -i "s|SOURCE_ROOT|$SOURCE_ROOT|g" Cargo.toml
@@ -221,7 +221,7 @@ influxdb3 --version
 ```
 Output should be similar to:
 ```bash
-influxdb3 InfluxDB 3 Core, 3.12.2, revision cc9769917ab399ed5b48567a92b5d34ed4d918ea
+influxdb3 InfluxDB 3 Core, 3.12.3, revision 51f4ac865b8670e0d3555ae992639ec05ecc334e
 ```
 
 ### 3.5 Start the InfluxDB service (optional)
@@ -235,5 +235,5 @@ cd $SOURCE_ROOT/influxdb
 cargo nextest run --workspace --nocapture --no-fail-fast
 ```
 ## References:
-- https://github.com/influxdata/influxdb/blob/v3.12.2/CONTRIBUTING.md#building-from-source
+- https://github.com/influxdata/influxdb/blob/v3.12.3/CONTRIBUTING.md#building-from-source
 - https://docs.influxdata.com/influxdb3/core/get-started/
