@@ -28,7 +28,7 @@ sudo ldconfig /usr/local/lib64
 
 ## 2. Install Java 
 
-*	RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+*	RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
 	* With IBM Semeru Runtime (previously known as AdoptOpenJDK openj9)
 		```
@@ -81,12 +81,12 @@ sudo ldconfig /usr/local/lib64
 
 		* Download and install Eclipse Adoptium Temurin Runtime (Java 8) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u282-b08/OpenJDK8U-jdk_s390x_linux_hotspot_8u282b08.tar.gz).
 
-	* With OpenJDK8
+	* With OpenJDK8(only on sles15.x)
 		```
 		sudo zypper install -y java-1_8_0-openjdk-devel tar wget gzip curl
 		```
 
-	* With OpenJDK11
+	* With OpenJDK11(only on sles15.x)
 		```
 		sudo zypper install -y java-11-openjdk tar wget gzip curl
 		```
