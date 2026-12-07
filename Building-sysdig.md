@@ -5,9 +5,11 @@ Below versions of Sysdig are available in respective distributions at the time o
 * Ubuntu 24.04 has `0.36.0`
 
 The instructions provided below specify the steps to build [Sysdig](https://sysdig.com/) version 0.41.4 on Linux on IBM Z for following distributions:
-*    RHEL (8.10, 9.6, 9.7, 10.0)
-*    SLES 15 SP7
+*    RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+*    SLES 15 SP7, 16
 *    Ubuntu (22.04, 24.04)
+
+_**Note:** the modern BPF probe requires `clang` 12 or later. SUSE does not provide a `clang` package for SLES 16 on s390x - the base product ships the LLVM 19 runtime libraries only, and SUSE Package Hub 16.0 builds `clang`/`llvm` for x86-64 only. Sysdig is therefore built on SLES 16 with the scap kernel module and no modern BPF probe._
 
 _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -34,32 +36,68 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 ```
 
 ### 2.1.  Install Basic Dependencies
+
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2) - enable the CodeReady Builder repository, which provides `libstdc++-static`
+    ```sh
+    RHEL_MAJOR=$(. /etc/os-release; echo ${VERSION_ID%%.*})
+    sudo subscription-manager repos --enable "codeready-builder-for-rhel-${RHEL_MAJOR}-s390x-rpms" || \
+        sudo yum config-manager --set-enabled "codeready-builder-for-rhel-${RHEL_MAJOR}-s390x-rpms"
+    ```
+
   * RHEL 8.10
     ```sh
     sudo yum install -y wget tar patch gcc gcc-c++ git bpftool clang pkg-config elfutils-libelf-devel kernel-devel kmod llvm perl libstdc++-static
     ```
-    
-  * RHEL (9.6, 9.7)
+
+  * RHEL (9.6, 9.8)
     ```sh
     sudo yum install -y wget tar patch gcc gcc-c++ git clang-19.1.7 llvm-19.1.7 pkg-config elfutils-libelf-devel kernel-devel kmod perl libstdc++-static
     ```
     
-  * RHEL 10.0
+  * RHEL (10.0, 10.2)
     ```sh
     sudo yum install -y wget tar patch gcc gcc-c++ git bpftool clang cmake pkg-config elfutils-libelf-devel kernel-devel kmod llvm perl libstdc++-static
     ```
 
   * SLES 15 SP7
-    ```sh
-    sudo zypper install -y curl wget tar patch git gcc gcc-c++ gcc14 gcc14-c++ zlib-devel libelf-devel pkg-config kmod openssl-devel kernel-default-devel cmake llvm clang bpftool
 
+    SUSE Package Hub and the Development Tools module must be enabled, as they provide `clang19` and `llvm19`. If they are not already active:
+    ```sh
+    sudo SUSEConnect -p PackageHub/15.7/s390x
+    sudo SUSEConnect -p sle-module-development-tools/15.7/s390x
+    ```
+
+    ```sh
+    sudo zypper install -y curl wget tar patch git gcc gcc-c++ gcc14 gcc14-c++ zlib-devel libelf-devel pkg-config kmod openssl-devel cmake clang19 llvm19 bpftool
+    ```
+    _**Note:** `clang19`/`llvm19` are used in place of the unversioned `clang`/`llvm` packages, which on SLES 15 SP7 resolve to 7.0.1 - too old to compile the modern BPF probe, which requires 12 or later. The two cannot be installed side by side, as `clang19` and `clang7` both provide `/usr/bin/clang-cpp`. `clang19` is available only from SUSE Package Hub._
+
+  * SLES 16
+    ```sh
+    sudo zypper install -y curl wget tar patch git make perl gcc gcc-c++ zlib-devel libelf-devel ncurses-devel pkgconf-pkg-config kmod libopenssl-devel cmake bpftool
+    ```
+    _**Note:** SLES 16 provides gcc 15 and cmake 3.31 as defaults, so no alternatives are needed. `ncurses-devel` is required because the bundled ncurses cannot be used here, see step 3.2. The package names differ from SLES 15: `libopenssl-devel` and `pkgconf-pkg-config`._
+
+  * Configure GCC alternatives (SLES 15 SP7)
+    ```sh
     sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-7 70
     sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-7 70
     sudo update-alternatives --set gcc /usr/bin/gcc-7
     sudo update-alternatives --set g++ /usr/bin/g++-7
     ```
+    _**Note:** the default `gcc` must remain gcc 7, which is the compiler the SLES 15 SP7 kernel was built with. The scap kernel module is built by Kbuild using the default `gcc`, and a newer compiler produces a module that `modpost` rejects. gcc 14 is used for the rest of the build via the CMake options in step 3.2._
 
   * Ubuntu (22.04, 24.04)
+
+    The `universe` component provides `clang` and `llvm` and must be enabled. From 24.04 the sources are in deb822 format, earlier releases use `/etc/apt/sources.list`:
+    ```sh
+    if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+        sudo sed -i -E 's/^(Components:.*)$/\1 universe/' /etc/apt/sources.list.d/ubuntu.sources
+    else
+        sudo sed -i -E 's/^(deb .* main)$/\1 universe/' /etc/apt/sources.list
+    fi
+    ```
+
     ```sh
     sudo apt-get update
     sudo apt-get install curl wget tar patch git g++ gcc g++-11 zlib1g clang llvm linux-headers-generic cmake libelf-dev pkg-config kmod libssl-dev
@@ -67,7 +105,28 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
     sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 11
     ```
     
-### 2.2.  Install bpftool (For Ubuntu and RHEL 9.x)
+### 2.2.  Install kernel headers matching the running kernel
+
+_The scap kernel module must be built against headers that match the booted kernel. Installing the headers package without a version pulls the newest one in the repository, which is often **not** the running kernel, and the driver then fails to build._
+
+  * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
+    ```sh
+    sudo yum install -y "kernel-devel-$(uname -r)"
+    ```
+
+  * SLES (15 SP7, 16)
+    ```sh
+    KVER="$(uname -r | sed 's/-default$//')"
+    DEVEL_VER=$(sudo zypper -n --no-refresh se -s --match-exact kernel-default-devel | awk -F'|' '{gsub(/ /,"",$4); print $4}' | grep "^${KVER}\." | head -1)
+    sudo zypper install -y --oldpackage kernel-default-devel="${DEVEL_VER}"
+    ```
+
+  * Ubuntu (22.04, 24.04)
+    ```sh
+    sudo apt-get install -y "linux-headers-$(uname -r)"
+    ```
+
+### 2.3.  Install bpftool (For Ubuntu and RHEL 9.x)
 ```sh
 cd $SOURCE_ROOT
 git clone --recurse-submodules https://github.com/libbpf/bpftool.git
@@ -76,7 +135,7 @@ make
 sudo make install
 ```
 
-### 2.3.  Install CMake from source (For RHEL 8.10, RHEL 9.x and Ubuntu 22.04 only)
+### 2.4.  Install CMake from source (For RHEL 8.10, RHEL 9.x and Ubuntu 22.04 only)
 ```sh
 cd $SOURCE_ROOT
 wget -q https://cmake.org/files/v3.28/cmake-3.28.3.tar.gz
@@ -89,7 +148,7 @@ hash -r
 cmake --version
 ```
 
-### 2.4.  Build container plugin
+### 2.5.  Build container plugin
 ```sh
 GO_VERSION="1.25.0"
 PLUGINS_VERSION="0.6.0"
@@ -142,7 +201,7 @@ mkdir build
     cmake -DCREATE_TEST_TARGETS=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_SYSDIG_MODERN_BPF=OFF -DSYSDIG_VERSION=0.41.4 ..
     ```
 
-  * RHEL (9.6, 9.7, 10.0)
+  * RHEL (9.6, 9.8, 10.0, 10.2)
     ```sh
     cd $SOURCE_ROOT/sysdig/build
     cmake -DCREATE_TEST_TARGETS=ON -DUSE_BUNDLED_DEPS=ON -DSYSDIG_VERSION=0.41.4 ..
@@ -151,8 +210,18 @@ mkdir build
   * SLES 15 SP7
     ```sh
     cd $SOURCE_ROOT/sysdig/build
-    cmake -DCMAKE_C_COMPILER=/usr/bin/gcc-14 -DCMAKE_CXX_COMPILER=/usr/bin/g++-14 -DCREATE_TEST_TARGETS=ON -DUSE_BUNDLED_DEPS=ON -DSYSDIG_VERSION=0.41.4 ..
+    cmake -DCMAKE_C_COMPILER=/usr/bin/gcc-14 -DCMAKE_CXX_COMPILER=/usr/bin/g++-14 -DMODERN_CLANG_EXE=/usr/bin/clang-19 -DCREATE_TEST_TARGETS=ON -DUSE_BUNDLED_DEPS=ON -DSYSDIG_VERSION=0.41.4 ..
     ```
+
+  * SLES 16
+    ```sh
+    cd $SOURCE_ROOT/sysdig/build
+    cmake -DCREATE_TEST_TARGETS=ON -DUSE_BUNDLED_DEPS=ON -DUSE_BUNDLED_NCURSES=OFF -DBUILD_SYSDIG_MODERN_BPF=OFF -DCMAKE_CXX_FLAGS="-include cstdint" -DSYSDIG_VERSION=0.41.4 ..
+    ```
+    _**Note:** the SLES 16 specific options are:_
+    * _`USE_BUNDLED_NCURSES=OFF` - the bundled ncurses is configured `--without-cxx`, and on SLES 16 its configure sets `NCURSES_ENABLE_STDBOOL_H=0`. That makes `curses.h` define `bool` as an `int`, which breaks the C++ virtual overrides in `csysdig`. The distro `ncurses-devel` header handles C++ correctly._
+    * _`CMAKE_CXX_FLAGS="-include cstdint"` - the bundled yaml-cpp 0.8.0 uses `uint16_t`/`uint32_t` in `src/emitterutils.cpp` without including `<cstdint>`, which gcc 15 no longer pulls in transitively._
+    * _`BUILD_SYSDIG_MODERN_BPF=OFF` - the modern BPF probe requires `clang` 12 or later, which SUSE does not provide for SLES 16 on s390x. Sysdig uses the scap kernel module instead._
 
   * Ubuntu (22.04, 24.04)
     ```sh
