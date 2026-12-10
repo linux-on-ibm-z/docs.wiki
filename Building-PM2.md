@@ -9,7 +9,7 @@ _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-_**Note:** PM2(v7.1.2) was verified at the time of creation of these instructions_
+_**Note:**_ _PM2 version 7.1.4 was verified at the time of creation of these instructions._
 
 ### 1. Install PM2
 #### 1.1. Install dependencies
@@ -23,7 +23,7 @@ _**Note:** PM2(v7.1.2) was verified at the time of creation of these instruction
 ```bash
   sudo zypper install -y wget tar xz npm22
 ```
-* Ubuntu(22.04, 24.04)
+* Ubuntu (22.04, 24.04)
 
 ```bash
   sudo apt-get update
@@ -35,16 +35,15 @@ _**Note:** PM2(v7.1.2) was verified at the time of creation of these instruction
 ```bash
   export SOURCE_ROOT=/<source_root>/
   cd $SOURCE_ROOT
-  wget https://nodejs.org/dist/v18.20.4/node-v18.20.4-linux-s390x.tar.xz
-  tar xf node-v18.20.4-linux-s390x.tar.xz
-  mv node-v18.20.4-linux-s390x nodejs
+  wget https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-s390x.tar.xz
+  tar xf node-v22.23.5-linux-s390x.tar.xz
+  mv node-v22.23.5-linux-s390x nodejs
   export PATH=$SOURCE_ROOT/nodejs/bin:$PATH
 ```
 
 #### 1.2. Install PM2
 ```bash
-  npm install pm2 -g           # For RHEL and Ubuntu
-  sudo npm install pm2 -g      # For SLES
+  npm install pm2@7.1.4 -g           
 ```
 
 ### 2. Verification(Optional)
