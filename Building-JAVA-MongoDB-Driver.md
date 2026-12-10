@@ -12,7 +12,7 @@ _**General Notes:**_
 
 MongoDB Java Driver Jars are available and can be downloaded from [here](https://repo1.maven.org/maven2/org/mongodb/mongodb-driver-sync/). Refer to instructions [here](https://docs.mongodb.com/drivers/java/sync/current/) for installation and usage of this driver. To use these Jars, Java needs to be installed on mentioned distributions.
 
-_**Note:** MongoDB Java Driver version 5.15.0 was verified at the time of creation of these instructions._
+_**Note:** MongoDB Java Driver version 5.17.0 was verified at the time of creation of these instructions._
 
 ### 1.  Install Dependencies
 
@@ -20,6 +20,7 @@ _**Note:** MongoDB Java Driver version 5.15.0 was verified at the time of creati
   ```shell
   sudo yum install -y tar wget curl
   ```
+  _**Note:**_ _Add the `--allowerasing` option to the `yum` command above if any dependency conflicts are encountered._
 
 * SLES  (15 SP7, 16)
   ```shell
@@ -32,7 +33,7 @@ _**Note:** MongoDB Java Driver version 5.15.0 was verified at the time of creati
   sudo apt-get install -y tar wget curl
   ```
   
-* Build libffi library (For AdoptOpenJDK8 hostpot on Ubuntu 24.x)
+* Build libffi library (For AdoptOpenJDK8 hotspot on Ubuntu 24.04)
   ```shell
   cd $SOURCE_ROOT/
   sudo apt-get install -y build-essential
@@ -55,7 +56,7 @@ _**Note:** MongoDB Java Driver version 5.15.0 was verified at the time of creati
 * With Eclipse Adoptium Temurin Runtime
   * Download and install Eclipse Adoptium Temurin Runtime (Java 11, Java 17 or Java 21) from [here](https://adoptium.net/releases.html?variant=openjdk11&jvmVariant=hotspot).
     
-* Download and install AdoptOpenJDK Hotspot (Java 8) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u282-b08/OpenJDK8U-jdk_s390x_linux_hotspot_8u282b08.tar.gz) only for Ubuntu 24.x and above.
+* Download and install AdoptOpenJDK Hotspot (Java 8) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u282-b08/OpenJDK8U-jdk_s390x_linux_hotspot_8u282b08.tar.gz) only for Ubuntu 24.04.
 
 * With OpenJDK 8
   * RHEL (8.10, 9.6, 9.8)
