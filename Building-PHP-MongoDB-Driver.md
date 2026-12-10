@@ -6,7 +6,7 @@ Below versions of PHP Driver for MongoDB are available in respective distributio
 * Ubuntu 22.04 has `1.12.0`
 * Ubuntu 24.04 has `1.15.0`
 
-The instructions provided below specify the steps to build [PHP Driver for MongoDB](https://www.mongodb.com/docs/drivers/php/) version 2.5.9 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [PHP Driver for MongoDB](https://www.mongodb.com/docs/drivers/php/) version 2.5.10 on Linux on IBM Z for following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -64,13 +64,13 @@ sudo env PATH=$PATH php go-pear.phar
   * RHEL 8.x, 9.x
 
     ```bash
-    sudo env PATH=$PATH pecl install mongodb-2.5.9
+    sudo env PATH=$PATH pecl install mongodb-2.5.10
     ```
 
   * Other distros
 
     ```bash
-    sudo pecl install mongodb-2.5.9
+    sudo pecl install mongodb-2.5.10
     ```
   _**Notes:**_
   * You may also use `sudo env PATH=$PATH <command>` if any command fails with `command not found` error.
