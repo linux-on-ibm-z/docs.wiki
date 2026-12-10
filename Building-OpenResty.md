@@ -1,6 +1,6 @@
 # Building OpenResty
 
-The instructions provided below specify the steps to build [OpenResty](https://openresty.org/en/)  1.31.8.1 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [OpenResty](https://openresty.org/en/) version 1.31.9.1 on Linux on IBM Z for the following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -21,7 +21,7 @@ If you want to build OpenResty using manual steps, go to Step 2.
 Use the following commands to build OpenResty using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/OpenResty). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OpenResty/1.31.8.1/build_openresty.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OpenResty/1.31.9.1/build_openresty.sh
 # Build OpenResty
 bash build_openresty.sh   [Provide -t option for executing build with tests]
 ```
@@ -63,7 +63,7 @@ export SOURCE_ROOT=/<source_root>/
 ### 3. Clone OpenResty repository
 ```bash
 cd $SOURCE_ROOT
-git clone -b v1.31.8.1 https://github.com/openresty/openresty.git
+git clone -b v1.31.9.1 https://github.com/openresty/openresty.git
 ```
 ### 4. Install PCRE2-JIT
 ```bash
@@ -91,8 +91,8 @@ sudo env PATH="$PATH" make install
 ### 5. Download the source code
 ```bash
 cd $SOURCE_ROOT/openresty
-wget https://openresty.org/download/openresty-1.31.8.1.tar.gz
-tar xvf openresty-1.31.8.1.tar.gz
+wget https://openresty.org/download/openresty-1.31.9.1.tar.gz
+tar xvf openresty-1.31.9.1.tar.gz
 ```
 
 ### 6. Build OpenSSL
@@ -154,7 +154,7 @@ prove -Itest-nginx/inc -Itest-nginx/lib -I. -r t/
 ```
 All the test cases should pass.
 
-### 10. Verify installed OpenResty version
+### 10. Verify installed OpenResty version (Optional)
 
 ```bash
 resty -V
