@@ -51,7 +51,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     sudo dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm # For RHEL9
 
   sudo yum install -y --allowerasing libatomic libatomic_ops-devel \
-    java-1.8.0-openjdk-devel mpfr-devel llvm-toolset-17.0.6 \
+    java-11-openjdk-devel mpfr-devel llvm-toolset-17.0.6 \
     lksctp-tools-devel xfsprogs-devel snappy-devel libyaml-devel \
     openssl-devel libevent-devel libtasn1-devel libmpcdec libidn2-devel numactl-devel \
     c-ares-devel gnutls-devel gnutls-c++ gnutls-dane perl-devel \
@@ -59,7 +59,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
     libpciaccess-devel libxml2-devel libtool diffutils libtool-ltdl-devel trousers-devel \
     p11-kit-devel libunistring-devel libicu-devel readline-devel lua-devel patch systemd-devel \
     valgrind-devel cmake hwloc hwloc-devel cryptopp cryptopp-devel lz4 lz4-devel jsoncpp \
-    jsoncpp-devel protobuf protobuf-devel rapidjson-devel stow yaml-cpp yaml-cpp-devel langpacks-en \
+    jsoncpp-devel protobuf protobuf-devel rapidjson-devel stow yaml-cpp yaml-cpp-devel langpacks-en glibc-langpack-en \
     glibc-all-langpacks libdeflate libdeflate-devel file abseil-cpp-devel rapidxml-devel doxygen net-tools \
     python3.12 python3.12-devel python3.12-pip gcc-toolset-12 gcc-toolset-12-libatomic-devel iproute
   ```
@@ -160,7 +160,8 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
   pip3 install --user --upgrade pip
   pip3 install --user pyparsing colorama pyyaml boto3 requests pytest traceback-with-variables \
   scylla-driver scylla-api-client aiohttp==3.9.5 tabulate boto3 pytest-asyncio \
-  geomet treelib allure-pytest unidiff humanfriendly redis
+  geomet treelib allure-pytest unidiff humanfriendly redis \
+  lz4 python-snappy
 
   export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -170,10 +171,11 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
   ```bash
     pip3 install --user --upgrade pip
     pip3 install --user pyparsing colorama pyyaml boto3 requests pytest traceback-with-variables \
-      scylla-driver scylla-api-client aiohttp==3.9.5 tabulate boto3 pytest-asyncio \
-      geomet treelib allure-pytest unidiff humanfriendly redis
+    scylla-driver scylla-api-client aiohttp==3.9.5 tabulate boto3 pytest-asyncio \
+    geomet treelib allure-pytest unidiff humanfriendly redis \
+    lz4 python-snappy
 
-    export PATH="$HOME/.local/bin:$PATH"
+    echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc
   ```
 ### 2.5. Set Environment (Ubuntu)
 
@@ -182,7 +184,6 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
   export LC_ALL=C
   unset LANGUAGE
 ```
-
 ### 2.6. Build and Install dependencies for required packages
 
 #### 2.6.1. RHEL
@@ -398,7 +399,7 @@ Once ScyllaDB has been built you can run the tests. By default the tests will no
 
 _**Note:**_
 
-- _`cql-pytest/test_wasm` test case may fail in the first attempt but is successfull upon reruns._
+- _`cql-pytest/test_wasm` test case may fail in the first attempt but is successful upon reruns._
 - _`cql/lwt_test` and `raft/fsm_test` test case fails on RHEL 8 on both Intel and S390x systems._
 
 ## 5. Performance Tuning
