@@ -120,11 +120,17 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
   cd "$SOURCE_ROOT"
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh /dev/stdin -y
   export PATH="$HOME/.cargo/bin:$PATH"
+
+  # Only for RHEL: wasm-opt needs a C++20 compiler, but the default compiler is GCC 8
+  export CC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc
+  export CXX=/opt/rh/gcc-toolset-12/root/usr/bin/g++
+
   cargo install cxxbridge-cmd --version 1.0.188
   cargo install wasm-opt
   rustup target add wasm32-wasip1
 
-  #Only for RHEL
+  # Only for RHEL
+  unset CC CXX
   export PATH=$PATH:$HOME/.rustup/toolchains/stable-s390x-unknown-linux-gnu/lib/rustlib/s390x-unknown-linux-gnu/bin/gcc-ld
 ```
 
