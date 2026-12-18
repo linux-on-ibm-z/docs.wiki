@@ -86,9 +86,9 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 - RHEL 8.x/9.x
   ```bash
     sudo alternatives --install /usr/bin/ld ld /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd 100
-    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd ${PREFIX}/bin
-    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.so ${PREFIX}/lib/libatomic.so
-    sudo ln -s /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.a ${PREFIX}/lib/libatomic.a
+    sudo ln -sfn /opt/rh/gcc-toolset-12/root/usr/bin/ld.bfd ${PREFIX}/bin/ld.bfd
+    sudo ln -sfn /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.so ${PREFIX}/lib/libatomic.so
+    sudo ln -sfn /opt/rh/gcc-toolset-12/root/usr/lib/gcc/s390x-redhat-linux/12/libatomic.a ${PREFIX}/lib/libatomic.a
     sudo alternatives --install ${PREFIX}/bin/cc cc /opt/rh/gcc-toolset-12/root/usr/bin/gcc 30
     sudo alternatives --install ${PREFIX}/bin/gcc gcc /opt/rh/gcc-toolset-12/root/usr/bin/gcc 30
     sudo alternatives --install ${PREFIX}/bin/g++ g++ /opt/rh/gcc-toolset-12/root/usr/bin/g++ 30
@@ -121,7 +121,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh /dev/stdin -y
   export PATH="$HOME/.cargo/bin:$PATH"
 
-  # Only for RHEL: wasm-opt needs a C++20 compiler, but the default compiler is GCC 8
+  # Only for RHEL: wasm-opt requires a C++20-compatible compiler.
   export CC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc
   export CXX=/opt/rh/gcc-toolset-12/root/usr/bin/g++
 
@@ -140,8 +140,8 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 
 - RHEL 9.x
   ```bash
-    sudo ln -s /usr/bin/python3.12 /usr/local/bin/python3
-    sudo ln -s /usr/bin/pip3.12 /usr/local/bin/pip3
+    sudo ln -sfn /usr/bin/python3.12 /usr/local/bin/python3
+    sudo ln -sfn /usr/bin/pip3.12 /usr/local/bin/pip3
   ```
 
 - Ubuntu 24.04   
@@ -254,15 +254,22 @@ Install XxHash package for RHEL 9
 ```bash
   cd "$SOURCE_ROOT"
   sudo yum install -y xz
-  URL=https://gmplib.org/download/gmp/gmp-6.2.1.tar.xz
-  curl -sSL $URL | tar xJf - || error "gmplib 6.2.1"
+  URL=https://ftp.gnu.org/gnu/gmp/gmp-6.2.1.tar.xz
+  curl --http1.1 -fSL --retry 5 --retry-delay 5 \
+    -o gmp-6.2.1.tar.xz "$URL" || exit 1
+
+  xz -t gmp-6.2.1.tar.xz || exit 1
+  tar -xJf gmp-6.2.1.tar.xz || exit 1
   cd gmp-6.2.1
   ./configure --prefix=${PREFIX} --with-pic
   make
   sudo make install
 
-  sudo mkdir -p /builddir/build/BUILD/gnutls-3.8.3/bundled_gmp/.libs/
-  sudo cp ${SOURCE_ROOT}/gmp-6.2.1/.libs/libgmp.a /builddir/build/BUILD/gnutls-3.8.3/bundled_gmp/.libs/
+  # Determine the installed GnuTLS version dynamically.
+  GNUTLS_VERSION=$(rpm -q --qf '%{VERSION}' gnutls) || exit 1
+  GMP_LIB_DIR="/builddir/build/BUILD/gnutls-${GNUTLS_VERSION}/bundled_gmp/.libs"
+  sudo mkdir -p "$GMP_LIB_DIR"
+  sudo cp "${SOURCE_ROOT}/gmp-6.2.1/.libs/libgmp.a" "$GMP_LIB_DIR/"
 ```
 
 #### 2.6.2. Dependencies common to distributions
