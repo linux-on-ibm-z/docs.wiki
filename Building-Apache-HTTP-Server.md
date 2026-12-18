@@ -8,7 +8,7 @@ Below versions of Apache HTTP Server are available in respective distributions a
 *    Ubuntu 22.04 has `2.4.52`
 *    Ubuntu 24.04 has `2.4.58`
 
-The instructions provided below specify the steps to build [Apache HTTP Server](https://httpd.apache.org/) version 2.4.71 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [Apache HTTP Server](https://httpd.apache.org/) version 2.4.72 on Linux on IBM Z for following distributions:
 *	RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *	SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
@@ -24,7 +24,7 @@ If you want to build Apache http server using manual steps, go to STEP 2.
 Use the following commands to build Apache http server using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/ApacheHttpServer). Please make sure you have wget installed.
 
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheHttpServer/2.4.71/build_apachehttpserver.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheHttpServer/2.4.72/build_apachehttpserver.sh
 
 # Build Apache HTTP Server
 bash build_apachehttpserver.sh
@@ -45,7 +45,7 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
 
 * SLES (15 SP7, 16)
   ```sh
-  sudo zypper install -y git openssl libopenssl-devel python3 gcc libtool autoconf make libpcre1 pcre-devel libxml2-tools libxml2-devel libexpat-devel which wget tar awk
+  sudo zypper install -y git openssl libopenssl-devel python3 gcc libtool autoconf make libpcre1 pcre-devel libxml2-tools libxml2-devel libexpat-devel which wget tar awk findutils
   ```
 
 * Ubuntu (22.04, 24.04)
@@ -61,7 +61,7 @@ If the build completes successfully, go to STEP 3. In case of error, check `logs
 ```sh
 export SOURCE_ROOT=/<source_root>/
 cd $SOURCE_ROOT
-git clone -b 2.4.71 https://github.com/apache/httpd.git
+git clone -b 2.4.72 https://github.com/apache/httpd.git
 
 cd $SOURCE_ROOT/httpd/srclib
 git clone -b 1.7.6 https://github.com/apache/apr.git
@@ -80,11 +80,11 @@ make
 sudo make install
 ```
 
-_**Note:** Skipping the `--prefix` results in Apache httpd being installed in the default location._
+_**Note:**_ _Skipping the `--prefix` results in Apache httpd being installed in the default location._
 
 ## 3. Verification(Optional)
 
-_**Note:** All the following commands may require `sudo` depending on the `<build-location>` specified._
+_**Note:**_ _All the following commands may require `sudo` depending on the `<build-location>` specified._
 
 ### 3.1. Update your configuration as necessary
 
@@ -103,14 +103,14 @@ Start the server
 <build-location>/bin/apachectl -k start
 ```
 
-_**Note:** If `<build-location>` is the prefix you specified, ensure that in <build-location>/conf/httpd.conf file, values for `User` and `Group` fields are same as that of `<build-location>`. Else, it will display forbidden(403) error in the browser._
+_**Note:**_ _If `<build-location>` is the prefix you specified, ensure that in <build-location>/conf/httpd.conf file, values for `User` and `Group` fields are same as that of `<build-location>`. Else, it will display forbidden(403) error in the browser._
     
 ### 3.3. Stop the webserver
 ```sh
 <build-location>/bin/apachectl -k stop
 ```
 
-_**Note:** `<build-location>` is the prefix you specified, if you didn't specify a prefix it should be installed to `/usr/local/apache2`._
+_**Note:**_ _`<build-location>` is the prefix you specified, if you didn't specify a prefix it should be installed to `/usr/local/apache2`._
 
 ## References:
 - http://httpd.apache.org/
