@@ -5,7 +5,7 @@
 
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-_**Note:** Neo4j version 5.26.34 was verified at the time of the creation of these instructions_
+_**Note:** Neo4j version 5.26.35 was verified at the time of the creation of these instructions_
 
 ## 1. Install dependencies
 
@@ -81,7 +81,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-ex
 ## 4. Build Neo4j
    ```shell
    cd $SOURCE_ROOT
-   git clone -b 5.26.34 https://github.com/neo4j/neo4j.git
+   git clone -b 5.26.35 https://github.com/neo4j/neo4j.git
    cd neo4j
    curl -sSL $PATCH_URL/neo4j.patch | git apply -
    mvn spotless:apply
@@ -104,11 +104,11 @@ _**Note:** Test failures are observed in neo4j/community/community-it/bolt-it mo
 
 Extract binary tarball to `$SOURCE_ROOT`:
 ```shell
-export NEO4J_HOME=$SOURCE_ROOT/<Neo4j_binary_folder>
-
 cd $SOURCE_ROOT
-tar zxf $SOURCE_ROOT/neo4j/packaging/standalone/target/<Neo4j_tarball> -C $NEO4J_HOME
-wget https://repo1.maven.org/maven2/org/neo4j/client/neo4j-browser/5.24.0/neo4j-browser-5.24.0.jar -P $NEO4J_HOME/lib
+tar zxf $SOURCE_ROOT/neo4j/packaging/standalone/target/<Neo4j_tarball> -C $SOURCE_ROOT
+export NEO4J_HOME=$SOURCE_ROOT/<Neo4j_binary_folder>
+wget https://repo1.maven.org/maven2/org/neo4j/client/neo4j-browser/5.24.0/neo4j-browser-5.24.0.jar \
+  -P $NEO4J_HOME/lib
 ```
 
 Please refer to [Neo4j docs](https://neo4j.com/docs/operations-manual/5/installation/linux/tarball/) for starting the server.
