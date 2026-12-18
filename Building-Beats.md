@@ -1,6 +1,6 @@
 # Building Beats
 
-The instructions provided below specify the steps to build [Beats](https://www.elastic.co/products/beats) version 9.5.7 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [Beats](https://www.elastic.co/products/beats) version 9.6.0 on Linux on IBM Z for the following distributions:
 
 - RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 - SLES 15 SP7
@@ -19,7 +19,7 @@ If you want to build Beats using manual steps, go to STEP 2.
 Use the following commands to build Beats using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Beats). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.7/build_beats.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.6.0/build_beats.sh
 
 # Build Beats
 bash build_beats.sh   [Provide -t option for executing build with tests]
@@ -31,7 +31,7 @@ If the build completes successfully, go to STEP 4. In case of error, check `logs
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.5.7/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Beats/9.6.0/patch"
 ```
 
 - RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
@@ -55,18 +55,19 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 
 ### 2.1. Install and configure Python
 
-- Install `Python 3.9.13`
+- Install `Python 3.13.17`
 
-  Python >= 3.7 is required for running tests. Install `Python 3.9.13` using the following script:
+  Beats 9.6.0 requires Python 3.13.17 (`.python-version`) for running tests. Install `Python 3.13.17` using the following script:
 
   ```
-  wget -q https://www.python.org/ftp/python/3.9.13/Python-3.9.13.tgz
-  tar -xzf Python-3.9.13.tgz
-  cd Python-3.9.13
-  ./configure --prefix=/opt/python3.9 --enable-optimizations --with-lto
+  cd $SOURCE_ROOT
+  wget -q https://www.python.org/ftp/python/3.13.17/Python-3.13.17.tgz
+  tar -xzf Python-3.13.17.tgz
+  cd Python-3.13.17
+  ./configure --prefix=/opt/python3.13 --enable-optimizations --with-lto
   make -j$(nproc)
   sudo make install
-  export PATH=/opt/python3.9/bin:$PATH
+  export PATH=/opt/python3.13/bin:$PATH
   ```
 
 - Install `rustc`
@@ -83,11 +84,11 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 
 ```bash
 cd $SOURCE_ROOT
-wget -q https://go.dev/dl/go1.26.10.linux-s390x.tar.gz
-chmod ugo+r go1.26.10.linux-s390x.tar.gz
-sudo mkdir -p /usr/local/go-1.26.10
-sudo tar -C /usr/local/go-1.26.10 --strip-components=1 -xzf go1.26.10.linux-s390x.tar.gz
-export GOROOT=/usr/local/go-1.26.10
+wget -q https://go.dev/dl/go1.27.4.linux-s390x.tar.gz
+chmod ugo+r go1.27.4.linux-s390x.tar.gz
+sudo mkdir -p /usr/local/go-1.27.4
+sudo tar -C /usr/local/go-1.27.4 --strip-components=1 -xzf go1.27.4.linux-s390x.tar.gz
+export GOROOT=/usr/local/go-1.27.4
 export PATH=$GOROOT/bin:$PATH
 sudo update-alternatives --install /usr/bin/s390x-linux-gnu-gcc s390x-linux-gnu-gcc /usr/bin/gcc 10   # For RHEL & SLES
 go version
@@ -130,11 +131,24 @@ Please note that ACL cannot be enabled or modified from NFS client.
 
 ```bash
 export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=true
-export PYTHON_EXE=python3.9
+export PYTHON_EXE=python3.13
 mkdir -p $GOPATH/src/github.com/elastic
 cd $GOPATH/src/github.com/elastic
-git clone -b v9.5.7 https://github.com/elastic/beats.git
+git clone -b v9.6.0 https://github.com/elastic/beats.git
 ```
+
+The Beats binaries themselves build without any source patch. The two patches below only change tests and are needed only if you run the test suites in STEP 3.2. Apply them once, before running the tests:
+
+```bash
+cd $GOPATH/src/github.com/elastic/beats
+curl -sSLO ${PATCH_URL}/auditbeat-ebpf-skip.patch
+git apply auditbeat-ebpf-skip.patch
+curl -sSLO ${PATCH_URL}/heartbeat-tls-cipher.patch
+git apply heartbeat-tls-cipher.patch
+```
+
+- `auditbeat-ebpf-skip.patch` skips the auditbeat `file_integrity` `*__ebpf` system tests on architectures where the eBPF reader is not built (it is built only for amd64 and arm64).
+- `heartbeat-tls-cipher.patch` relaxes the expected `tls.cipher` in the heartbeat test helper on s390x when the CPU has no AES-GCM hardware support (CPACF). Go then negotiates ChaCha20-Poly1305 instead of AES-GCM. On s390x with CPACF the exact cipher is still checked.
 
 ### 3.2. Compile, test and generate configuration files for `Beats`
 
@@ -164,14 +178,15 @@ make update
 make fmt
 ```
 
-  Upstream `tk-btf` does not support s390x, so the `auditbeat` kprobes unit tests fail with `unsupported architecture`. Build `tk-btf` with the s390x patch and point `auditbeat` at it. The version must match the `tk-btf` version in `beats/go.mod` (`v0.3.0` for Beats 9.5.7), otherwise the `replace` is ignored.
+  Upstream `tk-btf` does not support s390x, so the `auditbeat` kprobes unit tests fail with `unsupported architecture`. Build `tk-btf` with the s390x patch and point `auditbeat` at it. The version must match the `tk-btf` version in `beats/go.mod` (`v0.3.0` for Beats 9.6.0), otherwise the `replace` is ignored.
 
 ```bash
 export TK_BTF_VERSION=v0.3.0
 cd $GOPATH/src/github.com/elastic
 git clone -b ${TK_BTF_VERSION} https://github.com/elastic/tk-btf.git
 cd tk-btf
-curl -sSL ${PATCH_URL}/tk-btf.patch | git apply -
+curl -sSLO ${PATCH_URL}/tk-btf.patch
+git apply tk-btf.patch
 go generate ./...
 cd $GOPATH/src/github.com/elastic/beats/auditbeat
 go mod edit -replace=github.com/elastic/tk-btf@${TK_BTF_VERSION}=$GOPATH/src/github.com/elastic/tk-btf
@@ -208,8 +223,7 @@ cp -r build/kibana .
 _**Notes:**_
 
 - We are skipping integration-test as it uses dockerfiles and docker images specific to x86.
-- Below tests are failing on s390x and x86
-  _`github.com/elastic/beats/v7/filebeat/input/journald`_
+- Below tests are failing on s390x and x86 _`github.com/elastic/beats/v7/filebeat/input/journald`_ 
 
 ## 4. To start individual Beats (Optional)
 
