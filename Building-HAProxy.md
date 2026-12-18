@@ -9,7 +9,7 @@ Below versions of HAProxy are available in respective distributions at the time 
 *   Ubuntu 22.04 has `2.4.30`
 *   Ubuntu 24.04 has `2.8.30`
 
-The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.4.9 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.5.0 on Linux on IBM Z for following distributions:
 *   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
@@ -27,7 +27,7 @@ If you want to build haproxy using manual steps, go to STEP 1.2
 Use the following commands to build HAProxy using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/HAProxy). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.9/build_haproxy.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.5.0/build_haproxy.sh
 
 # Build HAProxy
 bash build_haproxy.sh [Provide -t option for executing build with tests]
@@ -38,7 +38,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 ### 1.2. Install the build dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.4.9/patch
+export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.5.0/patch
 ```
 
 *   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
@@ -59,7 +59,7 @@ export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master
 *   Ubuntu (22.04, 24.04)
     ```bash
     sudo apt-get update
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gcc g++ git gzip make tar wget curl xz-utils zlib1g-dev liblua5.4-dev patch libpcre2-dev libsystemd-dev libssl-dev
+    sudo apt-get install -y gcc g++ git gzip make tar wget curl xz-utils zlib1g-dev liblua5.4-dev patch libpcre2-dev libsystemd-dev libssl-dev
     ```
 
 ### 1.3. Install additional dependencies
@@ -88,15 +88,19 @@ _**Note:** All supported RHEL distributions use the distro-provided OpenSSL inst
 
 ```bash
 cd $SOURCE_ROOT
-wget https://www.haproxy.org/download/3.4/src/haproxy-3.4.9.tar.gz
-tar xzvf haproxy-3.4.9.tar.gz
-cd haproxy-3.4.9
+wget https://www.haproxy.org/download/3.5/src/haproxy-3.5.0.tar.gz
+tar xzvf haproxy-3.5.0.tar.gz
+cd haproxy-3.5.0
+
+# Apply s390x fix
+curl -fsSL -o haproxy_s390x.patch ${PATCH_URL}/haproxy_s390x.patch
+patch -p1 < haproxy_s390x.patch
 ```
 
 ### 1.5. Build and Install HAProxy
 
 ```bash
-make all TARGET=linux-glibc USE_ZLIB=1 USE_PCRE2=1 USE_PCRE2_JIT=1 USE_LUA=1 USE_OPENSSL=1
+make all TARGET=linux-glibc USE_PCRE2=1 USE_PCRE2_JIT=1 USE_LUA=1 USE_OPENSSL=1
 sudo make install
 sudo ln -sf /usr/local/sbin/haproxy /usr/sbin/
 ```
@@ -112,44 +116,41 @@ haproxy -v
 
 *   RHEL 8.10
     ```bash
-    sudo yum install -y socat curl python2 python38
+    sudo yum install -y socat curl openssl python38
     ```
 
 *   RHEL (9.6, 10.0)
     ```bash
-    sudo yum install -y socat curl python3
+    sudo yum install -y socat curl python3 openssl
     ```
 
 *   RHEL (9.8, 10.2)
     ```bash
-    sudo yum install -y socat curl python3 crypto-policies-scripts
+    sudo yum install -y socat curl python3 crypto-policies-scripts openssl
     ```
 
 *   SLES (15 SP7, 16)
     ```bash
-    sudo zypper install -y ninja socat python3 curl
+    sudo zypper install -y ninja socat python3 curl openssl
     ```
 
 *   Ubuntu 22.04
     ```bash
     sudo apt-get update
-    sudo apt-get install -y ninja-build socat curl python2 python3
+    sudo apt-get install -y ninja-build socat curl openssl python3
     ```
 
 *   Ubuntu 24.04
     ```bash
     sudo apt-get update
-    sudo apt-get install -y tzdata ninja-build socat curl python3
+    sudo apt-get install -y tzdata ninja-build socat curl python3 openssl
     ```
 
 ### 2.2. Run regression tests.
 ```bash
 cd $SOURCE_ROOT
-cd haproxy-3.4.9
+cd haproxy-3.5.0
 
-# Add JWE/JWT patch for correcting OpenSSL length handling on s390x
-curl -fsSL ${PATCH_URL}/jwe_s390x.patch -o jwe_s390x.patch
-patch -p1 < jwe_s390x.patch
 scripts/build-vtest.sh
 
 make -C addons/wurfl/dummy
@@ -159,7 +160,7 @@ make -j$(nproc) all \
       TARGET=linux-glibc \
       CC=gcc \
       DEBUG="-DDEBUG_STRICT -DDEBUG_MEMORY_POOLS -DDEBUG_POOL_INTEGRITY" \
-      USE_ZLIB=1 USE_PCRE2=1 USE_PCRE2_JIT=1 USE_LUA=1 USE_OPENSSL=1 USE_WURFL=1 WURFL_INC=addons/wurfl/dummy WURFL_LIB=addons/wurfl/dummy USE_DEVICEATLAS=1 DEVICEATLAS_SRC=addons/deviceatlas/dummy USE_PROMEX=1 USE_51DEGREES=1 51DEGREES_SRC=addons/51degrees/dummy/pattern \
+      USE_PCRE2=1 USE_PCRE2_JIT=1 USE_LUA=1 USE_OPENSSL=1 USE_WURFL=1 WURFL_INC=addons/wurfl/dummy WURFL_LIB=addons/wurfl/dummy USE_DEVICEATLAS=1 DEVICEATLAS_SRC=addons/deviceatlas/dummy USE_PROMEX=1 USE_51DEGREES=1 51DEGREES_SRC=addons/51degrees/dummy/pattern \
       ADDLIB="-Wl,-rpath,/usr/local/lib/ -Wl,-rpath,$HOME/opt/lib/"
 
 sudo make install
@@ -178,13 +179,6 @@ TEST_RC=$?
 
 sudo update-crypto-policies --set "$ORIGINAL_CRYPTO_POLICY"
 test "$TEST_RC" -eq 0
-```
-
-* For SLES 15 SP7
-```bash
-ulimit -n 65536
-export VTEST_TIMEOUT="${VTEST_TIMEOUT:-60}"
-taskset -c 0 make reg-tests VTEST_PROGRAM=../vtest/vtest REGTESTS_TYPES=default,bug,devel
 ```
 
 * For other supported distributions
