@@ -7,7 +7,7 @@ Below version of [libc6-compat (musl-libc)](http://musl.libc.org/) is available 
 
 The instructions provided below specify the steps to build [libc6-compat](http://musl.libc.org/) version 1.2.6 on Linux on IBM Z for the following distributions:
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
 * Ubuntu (22.04, 24.04)
 
@@ -36,7 +36,7 @@ In case of error, check `logs` for more details or go to STEP 2 to follow manual
 export SOURCE_ROOT=/<source_root>/
   ```
 
-* RHEL (8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2)
+* RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
  ```bash
  sudo yum install -y gcc gcc-c++ make wget tar
@@ -57,7 +57,7 @@ sudo apt-get install -y gcc g++ tar wget make cmake bzip2 zlib1g-dev g++-multili
 * Download source code
   ```bash
   cd $SOURCE_ROOT
-  wget http://git.musl-libc.org/cgit/musl/snapshot/musl-1.2.6.tar.gz
+  wget https://musl.libc.org/releases/musl-1.2.6.tar.gz
   tar -xzf musl-1.2.6.tar.gz
   ```
 
@@ -73,3 +73,4 @@ sudo apt-get install -y gcc g++ tar wget make cmake bzip2 zlib1g-dev g++-multili
  * https://pkgs.alpinelinux.org/package/edge/main/s390x/musl
  * http://musl.libc.org/
  * http://git.musl-libc.org/cgit/musl/tree/INSTALL
+ 
