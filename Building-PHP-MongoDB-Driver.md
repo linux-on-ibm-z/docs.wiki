@@ -56,7 +56,7 @@ export SOURCE_ROOT=/<source_root>/
 cd $SOURCE_ROOT
 wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/PHP/8.5.12/build_php.sh
 bash build_php.sh -y
-wget https://pear.php.net/go-pear.phar
+wget -O go-pear.phar https://raw.githubusercontent.com/pear/pearweb_phars/v1.10.26/go-pear.phar
 sudo env PATH=$PATH php go-pear.phar
 ```
 
