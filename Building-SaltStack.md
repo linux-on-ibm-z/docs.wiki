@@ -36,9 +36,16 @@ export SOURCE_ROOT=/<source_root>/
 export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/SaltStack/3008.2/patch/"
 ```
 
+_**Note**:_ _RHEL (all versions) enable the EPEL and CodeReady Builder repositories first (set `RHEL_MAJOR` to the major release, i.e. `8`, `9` or `10`)._
+```bash
+export RHEL_MAJOR=8 \
+sudo yum install -y "https://dl.fedoraproject.org/pub/epel/epel-release-latest-${RHEL_MAJOR}.noarch.rpm" \
+sudo yum config-manager --set-enabled "codeready-builder-for-rhel-${RHEL_MAJOR}-s390x-rpms"
+```
+    
 *   RHEL (8.10)
     ```
-    sudo yum install -y procps-ng zeromq-devel cyrus-sasl-devel gcc gcc-c++ git libffi-devel libtool libxml2-devel libxslt-devel make man swig tar wget cmake bzip2-devel gdbm-devel libdb-devel libnsl2-devel libuuid-devel ncurses-devel openssl openssl-devel readline-devel sqlite-devel tk-devel xz xz-devel zlib-devel glibc-langpack-en diffutils cargo
+    sudo yum install -y procps-ng zeromq-devel cyrus-sasl-devel gcc gcc-c++ git libffi-devel libtool libxml2-devel libxslt-devel make man swig tar wget cmake bzip2-devel gdbm-devel libdb-devel libnsl2-devel libuuid-devel ncurses-devel openssl openssl-devel readline-devel sqlite-devel tk-devel xz xz-devel zlib-devel glibc-langpack-en diffutils cargo file iproute
     ```
 
 *   RHEL (9.6, 9.8)
@@ -72,12 +79,20 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
     ./configure --prefix=/usr/local --exec-prefix=/usr/local --enable-loadable-sqlite-extensions
     make
     sudo make install
-    export PATH=/usr/local/bin/python3.10:$PATH
+    export PATH=/usr/local/bin:$PATH
     sudo mkdir -p /usr/bin
-    sudo ln -sf "$(command -v python3)" /usr/bin/python3
+    sudo ln -sf /usr/local/bin/python3.10 /usr/bin/python3
     python3 -V
     ```
     
+* Install Rust 1.100.1 using `rustup` (skip the `curl` command if `rustup` is already installed)
+    ```
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+    export PATH="$HOME/.cargo/bin:$PATH"
+    rustup install 1.100.1
+    rustup default 1.100.1
+    ```
+
 * Install M2Crypto (RHEL only)
    *   RHEL (8.10)
     ```
@@ -124,7 +139,7 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 * Install Python packages-
     ```bash
     python3 -m pip install setuptools wheel && python3 -m pip wheel cassandra-driver==3.28.0 websocket-client==0.40.0 --no-build-isolation
-	pip3 install pyzmq PyYAML cryptography==49.0.0 msgpack jinja2 psutil tornado python-dateutil genshi looseversion packaging distro  
+	python3 -m pip install pyzmq PyYAML cryptography==49.0.0 msgpack jinja2 psutil tornado python-dateutil genshi looseversion packaging distro  
     ```
 
 ## 3. Build and install
@@ -134,10 +149,21 @@ cd $SOURCE_ROOT
 git clone --depth 1 -b v3008.2 https://github.com/saltstack/salt.git
 cd salt
 curl -sSL $PATCH_URL/salt.patch |  git apply -
+sed -i 's/mercurial==7.2.2/mercurial==7.2.6/' requirements/static/ci/py3.10/linux.lock
 sed -i '/^lxml==/c\lxml==5.2.1' requirements/static/ci/py3.10/linux.lock
 find requirements/static -name '*.lock' -exec sed -i 's/^protobuf==.*/protobuf==5.29.5/' {} +
 find requirements/static -name '*.lock' -exec sed -i 's/^pyzmq==27.1.0/pyzmq==27.2.0/' {} +
 echo 'protobuf>=5.29,<6' >> requirements/base.txt
+pip3 install -e .
+```
+_**Note (RHEL 8.10):**_ _pin `cryptography` and `pyopenssl` in the pkg lock files and cap them in `requirements/base.txt`,
+since newer versions require OpenSSL 3.0+ and RHEL 8 ships OpenSSL 1.1._
+
+```bash
+find requirements/static/pkg -name '*.lock' -exec sed -i 's/^cryptography==.*/cryptography==42.0.8/' {} + \
+find requirements/static/pkg -name '*.lock' -exec sed -i 's/^pyopenssl==.*/pyopenssl==24.2.1/' {} + \
+sed -i 's/cryptography>=48.0.0; python_version >= .3.10./cryptography>=42.0.8,<43.0.0; python_version >= "3.10"/' requirements/base.txt \
+sed -i 's/pyopenssl>=26.2.0/pyopenssl>=24.2.1,<26.0.0/' requirements/base.txt \
 pip3 install -e .
 ```
 
