@@ -91,6 +91,9 @@ java -version
 cd $SOURCE_ROOT
 git clone -b netty-4.1.119.Final https://github.com/netty/netty.git
 cd netty
+curl -fsSL -o netty.patch "${PATCH_URL}/netty.patch"
+patch -p1 < netty.patch
+rm -rf netty.patch
 mvn clean install -DskipTests -Dmaven.test.skip=true
 ```
 
