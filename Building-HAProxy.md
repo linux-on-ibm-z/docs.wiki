@@ -9,7 +9,7 @@ Below versions of HAProxy are available in respective distributions at the time 
 *   Ubuntu 22.04 has `2.4.30`
 *   Ubuntu 24.04 has `2.8.30`
 
-The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.5.0 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [HAProxy](https://www.haproxy.org/) version 3.5.1 on Linux on IBM Z for following distributions:
 *   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *   SLES (15 SP7, 16)
 *   Ubuntu (22.04, 24.04)
@@ -27,7 +27,7 @@ If you want to build haproxy using manual steps, go to STEP 1.2
 Use the following commands to build HAProxy using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/HAProxy). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.5.0/build_haproxy.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.5.1/build_haproxy.sh
 
 # Build HAProxy
 bash build_haproxy.sh [Provide -t option for executing build with tests]
@@ -38,7 +38,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 ### 1.2. Install the build dependencies
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.5.0/patch
+export PATCH_URL=https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/HAProxy/3.5.1/patch
 ```
 
 *   RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
@@ -88,9 +88,9 @@ _**Note:** All supported RHEL distributions use the distro-provided OpenSSL inst
 
 ```bash
 cd $SOURCE_ROOT
-wget https://www.haproxy.org/download/3.5/src/haproxy-3.5.0.tar.gz
-tar xzvf haproxy-3.5.0.tar.gz
-cd haproxy-3.5.0
+wget https://www.haproxy.org/download/3.5/src/haproxy-3.5.1.tar.gz
+tar xzvf haproxy-3.5.1.tar.gz
+cd haproxy-3.5.1
 
 # Apply s390x fix
 curl -fsSL -o haproxy_s390x.patch ${PATCH_URL}/haproxy_s390x.patch
@@ -121,13 +121,15 @@ haproxy -v
 
 *   RHEL (9.6, 10.0)
     ```bash
-    sudo yum install -y socat curl python3 openssl
+    sudo yum install -y curl socat python3 openssl
     ```
+    _**Note:**_ _Add the `--allowerasing` option to the `yum` command above if any dependency conflicts are encountered._
 
 *   RHEL (9.8, 10.2)
     ```bash
-    sudo yum install -y socat curl python3 crypto-policies-scripts openssl
+    sudo yum install -y curl socat python3 crypto-policies-scripts openssl
     ```
+    _**Note:**_ _Add the `--allowerasing` option to the `yum` command above if any dependency conflicts are encountered._
 
 *   SLES (15 SP7, 16)
     ```bash
@@ -149,7 +151,7 @@ haproxy -v
 ### 2.2. Run regression tests.
 ```bash
 cd $SOURCE_ROOT
-cd haproxy-3.5.0
+cd haproxy-3.5.1
 
 scripts/build-vtest.sh
 
