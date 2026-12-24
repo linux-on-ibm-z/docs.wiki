@@ -1,6 +1,6 @@
 # Building SonarQube
 
-The instructions provided below specify the steps to run [SonarQube](https://docs.sonarsource.com/sonarqube/latest/) version 26.11.0 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to run [SonarQube](https://docs.sonarsource.com/sonarqube/latest/) version 26.12.0 on Linux on IBM Z for the following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -19,7 +19,7 @@ If you want to build SonarQube using manual steps, go to STEP 1.2.
 Use the following commands to build SonarQube using the build script:
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/SonarQube/26.11.0/build_sonarqube.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/SonarQube/26.12.0/build_sonarqube.sh
 
 # Build SonarQube
 bash build_sonarqube.sh  # Provide -t option for executing build with tests, -j option to use Java from (Temurin_21, OpenJDK_21). If no -j specified, Temurin_21 will be installed
@@ -31,7 +31,7 @@ If the build completes successfully, go to STEP 5. In case of error, check `logs
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/SonarQube/26.11.0/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/SonarQube/26.12.0/patch"
 ```
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
@@ -81,7 +81,7 @@ _**Note:**_
 The Elasticsearch component bundled with SonarQube is not compatible with the s390x architecture. Therefore, it is necessary to build Elasticsearch from source for s390x and replace the pre-packaged binary to ensure proper functionality.
 
 _**Note:**_
-Elasticsearch 9.4.7 is built using Temurin 21.
+Elasticsearch 9.4.10 is built using Temurin 21.
 
 ```bash
 cd $SOURCE_ROOT
@@ -99,28 +99,21 @@ make DESTDIR=$(pwd)/_build install
 
 # Clone and build Elasticsearch
 cd $SOURCE_ROOT
-git clone -b v9.4.7 https://github.com/elastic/elasticsearch.git
+git clone -b v9.4.10 https://github.com/elastic/elasticsearch.git
 cd elasticsearch
 
 curl -sSL $PATCH_URL/elasticsearch.patch | git apply -
 
-# Create s390x distribution directories
-mkdir -p $SOURCE_ROOT/elasticsearch/distribution/packages/s390x-rpm/
-mkdir -p $SOURCE_ROOT/elasticsearch/distribution/packages/s390x-deb/
+# Create s390x distribution directory
 mkdir -p $SOURCE_ROOT/elasticsearch/distribution/archives/linux-s390x-tar/
-mkdir -p $SOURCE_ROOT/elasticsearch/distribution/docker/docker-s390x-export/
-
-touch $SOURCE_ROOT/elasticsearch/distribution/packages/s390x-rpm/build.gradle
-touch $SOURCE_ROOT/elasticsearch/distribution/packages/s390x-deb/build.gradle
 touch $SOURCE_ROOT/elasticsearch/distribution/archives/linux-s390x-tar/build.gradle
-touch $SOURCE_ROOT/elasticsearch/distribution/docker/docker-s390x-export/build.gradle
 
 # Build Elasticsearch
 export ES9_OPTS="-x :libs:entitlement:compileMain25Java -x :libs:entitlement:compileMain26Java -x :libs:entitlement:compileMain27Java -x :libs:entitlement:qa:entitlement-test-plugin:compileMain25Java -x :libs:entitlement:qa:entitlement-test-plugin:compileMain26Java -x :libs:native:compileMain22Java"
 ./gradlew :distribution:archives:linux-s390x-tar:assemble $ES9_OPTS --max-workers=2 --parallel --console=plain
 
 # Save the artifact path
-export elasticsearch=$(pwd)/distribution/archives/linux-s390x-tar/build/distributions/elasticsearch-9.4.7-SNAPSHOT-linux-s390x.tar.gz
+export elasticsearch=$(pwd)/distribution/archives/linux-s390x-tar/build/distributions/elasticsearch-9.4.10-SNAPSHOT-linux-s390x.tar.gz
 
 # Verify artifact
 ls -l $elasticsearch
@@ -129,8 +122,8 @@ ls -l $elasticsearch
 ## 3. Download and Extract SonarQube and SonarScanner CLI
 ```bash
 cd $SOURCE_ROOT
-wget -q https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-26.11.0.134175.zip
-unzip -q sonarqube-26.11.0.134175.zip
+wget -q https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-26.12.0.136340.zip
+unzip -q sonarqube-26.12.0.136340.zip
 
 wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.2.0.6438-linux-x64.zip
 unzip -q sonar-scanner-cli-8.2.0.6438-linux-x64.zip
@@ -139,15 +132,15 @@ unzip -q sonar-scanner-cli-8.2.0.6438-linux-x64.zip
 
 ## 4. Replace Elasticsearch in SonarQube Package
 ```bash
-rm -f "$SOURCE_ROOT/sonarqube-26.11.0.134175/bin/elasticsearch"
-rm -rf "$SOURCE_ROOT/sonarqube-26.11.0.134175/elasticsearch/"*
-tar -xzf "$elasticsearch" -C "$SOURCE_ROOT/sonarqube-26.11.0.134175/elasticsearch" --strip-components 1
+rm -f "$SOURCE_ROOT/sonarqube-26.12.0.136340/bin/elasticsearch"
+rm -rf "$SOURCE_ROOT/sonarqube-26.12.0.136340/elasticsearch/"*
+tar -xzf "$elasticsearch" -C "$SOURCE_ROOT/sonarqube-26.12.0.136340/elasticsearch" --strip-components 1
 
 # Extract exclusion list from build.gradle
-curl -sSfL "https://raw.githubusercontent.com/SonarSource/sonarqube/26.11.0.134175/sonar-application/build.gradle" -o sonar-application.build.gradle
+curl -sSfL "https://raw.githubusercontent.com/SonarSource/sonarqube/26.12.0.136340/sonar-application/build.gradle" -o sonar-application.build.gradle
 grep -E "^\s+exclude '\*\*/(modules|bin|jdk)/" sonar-application.build.gradle | sed -E "s/^\s+exclude '\*\*\///; s/'.*//; s/\/\*\*$//" | sort -u > es_remove_list.txt
-while read -r p; do rm -rf "$SOURCE_ROOT/sonarqube-26.11.0.134175/elasticsearch/$p"; done < es_remove_list.txt
-cp "$SOURCE_ROOT/sonarqube-26.11.0.134175/elasticsearch/bin/elasticsearch" "$SOURCE_ROOT/sonarqube-26.11.0.134175/bin/"
+while read -r p; do rm -rf "$SOURCE_ROOT/sonarqube-26.12.0.136340/elasticsearch/$p"; done < es_remove_list.txt
+cp "$SOURCE_ROOT/sonarqube-26.12.0.136340/elasticsearch/bin/elasticsearch" "$SOURCE_ROOT/sonarqube-26.12.0.136340/bin/"
 ```
 
 ## 5. Run SonarQube (Optional)
@@ -158,11 +151,11 @@ if [[ -z "$(cut -d: -f1 /etc/group | grep -w sonarqube)" ]]; then
 fi
 sudo usermod -aG sonarqube $(whoami)
 
-sudo chown $(whoami):sonarqube -R "$SOURCE_ROOT/sonarqube-26.11.0.134175"
+sudo chown $(whoami):sonarqube -R "$SOURCE_ROOT/sonarqube-26.12.0.136340"
 # Copy s390x zstd library
-mkdir -p "$SOURCE_ROOT/sonarqube-26.11.0.134175/elasticsearch/lib/platform/linux-s390x"
-cp "$SOURCE_ROOT/zstd-1.5.7/lib/libzstd.so" "$SOURCE_ROOT/sonarqube-26.11.0.134175/elasticsearch/lib/platform/linux-s390x/"
-export PATH=$PATH:$SOURCE_ROOT/sonarqube-26.11.0.134175/bin/linux-x86-64
+mkdir -p "$SOURCE_ROOT/sonarqube-26.12.0.136340/elasticsearch/lib/platform/linux-s390x"
+cp "$SOURCE_ROOT/zstd-1.5.7/lib/libzstd.so" "$SOURCE_ROOT/sonarqube-26.12.0.136340/elasticsearch/lib/platform/linux-s390x/"
+export PATH=$PATH:$SOURCE_ROOT/sonarqube-26.12.0.136340/bin/linux-x86-64
 export SONAR_JAVA_PATH=$JAVA_HOME/bin/java
 
 sonar.sh start
