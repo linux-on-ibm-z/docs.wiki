@@ -13,7 +13,7 @@ _**General Notes:**_
 
 Apache ActiveMQ binaries are available and can be downloaded from [here](http://archive.apache.org/dist/activemq). To use these binaries, different Java flavors can be installed on mentioned distributions.
 
-_**Note:**_ _Apache ActiveMQ(v6.4.0) was verified at the time of creation of these instructions_
+_**Note:**_ _Apache ActiveMQ(v6.4.1) was verified at the time of creation of these instructions._
 
 ## 1. Install Dependencies
 
@@ -87,7 +87,7 @@ _**Note:**_ _Apache ActiveMQ(v6.4.0) was verified at the time of creation of the
     sudo apt-get install -y openjdk-25-jdk
     ```
     
- _**Note:** Versions (v17.0.19 and v21.0.11 and v25.0.3) of IBM Semeru Runtime and (v17.0.19 and v21.0.11 and v25.0.3) of Adoptium Temurin Runtime were used at the time of creation of these instructions._
+ _**Note:**_ _Versions (v17.0.19 and v21.0.11 and v25.0.3) of IBM Semeru Runtime and (v17.0.19 and v21.0.11 and v25.0.3) of Adoptium Temurin Runtime were used at the time of creation of these instructions._
 
 ## 3. Set JAVA_HOME
 
