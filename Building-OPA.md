@@ -1,6 +1,6 @@
 # Building OPA
 
-The instructions specify the steps to build [OPA](https://www.openpolicyagent.org/) version 1.22.4 on Linux on IBM Z for following distributions:
+The instructions specify the steps to build [OPA](https://www.openpolicyagent.org/) version 1.23.2 on Linux on IBM Z for following distributions:
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 * SLES (15 SP7, 16)
@@ -29,7 +29,7 @@ If you want to build OPA using manual steps, go to STEP 3.
 Use the following commands to build OPA using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/OPA). Please make sure you have `wget` installed.
 
 ```bash
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.22.4/build_opa.sh
+wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.23.2/build_opa.sh
 
 # Build OPA
 bash build_opa.sh   [Provide -t option for executing build with tests]
@@ -41,13 +41,16 @@ If the build and tests complete successfully, go to STEP 6. In case of error, ch
 
 ```bash
 export SOURCE_ROOT=/<source_root>/
-export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.22.4/patch"
+export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/OPA/1.23.2/patch"
+export DOCKER_BASE_IMAGE="gcr.io/distroless/static:latest"
+export DOCKER_DEBUG_BASE_IMAGE="gcr.io/distroless/static:debug"
+export NODE_IMAGE="node:14-bullseye"
 ```
 
 * RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 
   ```bash
-  sudo yum install -y gcc git make python3 python3-pip tar wget xz
+  sudo yum install -y gcc git make python3 python3-pip tar wget xz perl-Digest-SHA
   ```
 * SLES (15 SP7, 16)
 
@@ -63,10 +66,10 @@ export PATCH_URL="https://raw.githubusercontent.com/linux-on-ibm-z/scripts/maste
 
 ## 4. Install prerequisites
 
-### 4.1. Install Go 1.27.4
+### 4.1. Install Go 1.27.5
 
 ```bash
-GO_VERSION=1.27.4
+GO_VERSION=1.27.5
 cd $SOURCE_ROOT
 wget -q https://go.dev/dl/go"${GO_VERSION}".linux-s390x.tar.gz
 chmod ugo+r go"${GO_VERSION}".linux-s390x.tar.gz
@@ -84,17 +87,24 @@ go version
 
 ```bash
 cd $SOURCE_ROOT
-git clone --depth 1 -b v1.22.4 https://github.com/open-policy-agent/opa.git
+git clone --depth 1 -b v1.23.2 https://github.com/open-policy-agent/opa.git
 cd opa
 curl -sSL $PATCH_URL/opa.patch | git apply -
-make build
+make -C wasm builder
+make ci-build-linux ci-build-linux-static
 ```
+
+**Note:**
+
+* `make -C wasm builder` builds the OPA WASM builder Docker image locally, since the upstream `openpolicyagent/opa-wasm-builder` image is not published for s390x.
+* The exported `DOCKER_BASE_IMAGE` and `DOCKER_DEBUG_BASE_IMAGE` variables make the OPA Docker images use the distroless static base images, which are available for s390x.
+* The exported `NODE_IMAGE` variable makes the WASM tests use the `node:14-bullseye` image, which is available for s390x.
 
 ### 5.2. Build OPA Docker image
 
 ```bash
 cd $SOURCE_ROOT/opa
-make image-s390x
+make image-quick
 ```
 
 ### 5.3. Run OPA tests (Optional)
@@ -117,4 +127,4 @@ Please refer to [Install and Run OPA](https://www.openpolicyagent.org/docs#insta
 
 ## Reference:
 
-- https://www.openpolicyagent.org/docs/latest/contrib-development/
+- https://www.openpolicyagent.org/docs/contrib-development
