@@ -4,9 +4,9 @@ _**General Notes:**_
 
 * _When following the steps below please use a standard permission user unless otherwise specified._
 
-* _Latest installers for Ubuntu and RHEL are available [here](https://www.jenkins.io/doc/book/installing/linux/). Also .deb and .rpm available through [release page](https://github.com/jenkinsci/jenkins/releases/tag/jenkins-2.580.2)._
+* _Latest installers for Ubuntu and RHEL are available [here](https://www.jenkins.io/doc/book/installing/linux/). Also .deb and .rpm available through [release page](https://github.com/jenkinsci/jenkins/releases/tag/jenkins-2.580.3)._
 
-_**Note:** Jenkins version 2.580.2 was verified at the time of creation of these instructions_
+_**Note:** Jenkins version 2.580.3 was verified at the time of creation of these instructions_
 
 Download binary(.war) for Jenkins latest version from [here](https://www.jenkins.io/download/).
 
@@ -21,14 +21,21 @@ Download binary(.war) for Jenkins latest version from [here](https://www.jenkins
   ```shell
   sudo yum install -y tar wget curl lsof which fontconfig
   ```
+  _**Note:**_ _Add the `--allowerasing` option to the `yum` command above if any dependency conflicts are encountered._
 
 * RHEL (10.0, 10.2)
   ```shell
   sudo yum install -y tar wget curl lsof which fontconfig
   ```
 
-* SLES (15 SP7, 16)
+* SLES 15 SP7
   ```shell
+  sudo zypper install -y tar wget curl lsof which gawk fontconfig dejavu-fonts
+  ```
+
+* SLES 16
+  ```shell
+  sudo zypper update -y
   sudo zypper install -y tar wget curl lsof which gawk fontconfig dejavu-fonts
   ```
 
@@ -78,7 +85,7 @@ Download binary(.war) for Jenkins latest version from [here](https://www.jenkins
     ```bash
     sudo apt-get install -y openjdk-25-jre
     ```
-_**Note:** Versions (v21.0.10_1 and v25.0.2_1) of IBM Semeru Runtime and (v21.0.10_7 and v25.0.2-10) of Adoptium Temurin Runtime were used at the time of creation of these instructions_
+_**Note:** Versions (v21.0.13.10 and v25.0.5.10) of IBM Semeru Runtime and (v21.0.13.1_2 and v25.0.5.1_2) of Adoptium Temurin Runtime were used at the time of creation of these instructions_
 
 ### 3. Set environment variables
 ```bash
