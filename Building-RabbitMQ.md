@@ -8,7 +8,7 @@ Below versions of RabbitMQ is available in respective distributions at the time 
 * Ubuntu 24.04 has `3.12.1-1`
 
 
-The instructions provided below specify the steps to build [RabbitMQ](https://rabbitmq.com/) version 4.4.1 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [RabbitMQ](https://rabbitmq.com/) version 4.4.2 on Linux on IBM Z for the following distributions:
 *	RHEL (8.10, 9.6, 9.8, 10.0, 10.2)
 *	SLES (15 SP7, 16)
 *	Ubuntu (22.04, 24.04)
@@ -26,7 +26,7 @@ If you want to build RabbitMQ using manual steps, go to STEP 1.2.
 Use the following commands to build RabbitMQ using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/RabbitMQ). Please make sure you have wget installed.
 
 ```bash
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/RabbitMQ/4.4.1/build_rabbitmq.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/RabbitMQ/4.4.2/build_rabbitmq.sh
 
 # Build RabbitMQ
 bash build_rabbitmq.sh
@@ -47,7 +47,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
   ```
 * RHEL (9.6, 9.8)
   ```
-  sudo yum install -y sed glibc-common gcc gcc-c++ gzip findutils zip unzip libxslt xmlto patch subversion ca-certificates xz xz-devel git wget tar make curl java-1.8.0-openjdk java-1.8.0-openjdk-devel perl openssl-devel ncurses-devel ncurses unixODBC unixODBC-devel glibc-locale-source glibc-langpack-en python3 rsync hostname diffutils p7zip p7zip-plugins
+  sudo yum install -y sed glibc-common gcc gcc-c++ gzip findutils zip unzip libxslt xmlto patch subversion ca-certificates xz xz-devel git wget tar make java-1.8.0-openjdk java-1.8.0-openjdk-devel perl openssl-devel ncurses-devel ncurses unixODBC unixODBC-devel glibc-locale-source glibc-langpack-en python3 rsync hostname diffutils p7zip p7zip-plugins
   ```
 * RHEL (10.0, 10.2)
   ```
@@ -105,7 +105,7 @@ If the build completes successfully, go to STEP 2. In case of error, check `logs
 ### 1.5. Download the source and build RabbitMQ Server
   ```bash
   cd $SOURCE_ROOT
-  git clone -b v4.4.1 https://github.com/rabbitmq/rabbitmq-server.git
+  git clone -b v4.4.2 https://github.com/rabbitmq/rabbitmq-server.git
   cd rabbitmq-server
   make
   sudo env PATH=$PATH make install   # For RHEL and SLES
